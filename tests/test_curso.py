@@ -25,6 +25,11 @@ def test_building_again_changes_nothing():
     assert montar.build(PAGE) == PAGE
 
 
+def test_course_text_cannot_close_the_script_tag():
+    """A literal </script> inside a topic or quiz string would end the page's script early and break the course."""
+    assert PAGE.lower().count("</script>") == 2
+
+
 def test_every_topic_is_on_the_path_once():
     topics = load("topicos_novos")
     top = PAGE[PAGE.index("\nconst TOP=[\n"):]
