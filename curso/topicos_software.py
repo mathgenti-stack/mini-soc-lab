@@ -67,6 +67,56 @@ for ip in ips:
 
 print(eh_interno("10.0.0.5"))    # True</pre>
 <p><code>def</code> cria a função, os <b>parâmetros</b> vão entre parênteses e <code>return</code> devolve o resultado. O <code>#</code> começa um <b>comentário</b>: o Python ignora.</p>
+<h3>Um programa inteiro: o jogo de adivinhar o número</h3>
+<p>O jeito mais fácil de juntar tudo é montar um joguinho em 3 versões. O computador sorteia um número de 1 a 20 e a pessoa tenta adivinhar.</p>
+<p><b>Antes de programar, o pseudocódigo</b> (a lógica escrita em português, perto do jeito do código):</p>
+<ol>
+<li>Se o palpite for menor que 1 ou maior que 20: "fora do intervalo".</li>
+<li>Senão, se for menor que o secreto: "muito baixo".</li>
+<li>Senão, se for maior que o secreto: "muito alto".</li>
+<li>Senão (não é menor nem maior, então é igual): "acertou".</li>
+</ol>
+<p><b>Versão 1:</b> sorteia e lê o palpite, mas ainda não compara nada.</p>
+<pre>import random                    # traz as ferramentas de sorteio
+
+secret = random.randint(1, 20)   # inteiro de 1 a 20 (os dois entram)
+tries = 0                        # tentativas até agora
+guess = 0                        # 0 nunca é o secreto
+
+print("I'm thinking of a number between 1 and 20")
+
+text = input("Take a guess: ")   # input() SEMPRE devolve texto
+guess = int(text)                # converte o texto para número
+tries = tries + 1                # soma 1 tentativa (o mesmo que tries += 1)</pre>
+<p><b>Versão 2:</b> acrescenta a dica com <code>if / elif / else</code>. Só um dos blocos roda: o primeiro cuja condição for verdadeira.</p>
+<pre>if guess &lt; 1 or guess &gt; 20:
+    print("That number is out of range. Try again.")
+elif guess &lt; secret:
+    print("Too low, try again.")
+elif guess &gt; secret:
+    print("Too high, try again.")
+else:
+    print("You got it in", tries, "tries!")</pre>
+<p>O <code>print</code> com vírgulas junta as partes com um espaço: <code>You got it in 3 tries!</code>. O problema da versão 2: a pessoa só tem <b>uma</b> chance.</p>
+<p><b>Versão 3:</b> coloca a leitura e a dica <b>dentro de um <code>while</code></b>, que repete enquanto o palpite for diferente (<code>!=</code>) do secreto:</p>
+<pre>while guess != secret:
+    text = input("Take a guess: ")
+    guess = int(text)
+    tries = tries + 1
+    if guess &lt; 1 or guess &gt; 20:
+        print("That number is out of range. Try again.")
+    elif guess &lt; secret:
+        print("Too low, try again.")
+    elif guess &gt; secret:
+        print("Too high, try again.")
+    else:
+        print("You got it in", tries, "tries!")</pre>
+<p>É por isso que <code>guess</code> começa em <b>0</b>: como 0 nunca é o secreto, a condição do <code>while</code> é verdadeira na primeira vez e o laço roda pelo menos uma vez.</p>
+<table><tr><th>Secreto = 10, a pessoa digita</th><th>O que acontece</th></tr>
+<tr><td>30</td><td>1ª condição verdadeira → "out of range". Continua no laço (30 != 10).</td></tr>
+<tr><td>5</td><td>1ª falsa, 2ª verdadeira (5 &lt; 10) → "Too low". Continua.</td></tr>
+<tr><td>15</td><td>1ª e 2ª falsas, 3ª verdadeira (15 &gt; 10) → "Too high". Continua.</td></tr>
+<tr><td>10</td><td>Todas falsas → <code>else</code>: "You got it in 4 tries!". Agora 10 != 10 é falso e o laço termina.</td></tr></table>
 <h3>Juntando tudo: contar falhas num log</h3>
 <pre>falhas = {}
 with open("auth.log") as arquivo:
@@ -97,6 +147,7 @@ for ip, total in falhas.items():
 <li>Usar <code>=</code> para comparar dentro do <code>if</code>. Comparar é <code>==</code>.</li>
 <li>Esquecer que o índice começa em 0: o primeiro item é <code>lista[0]</code>.</li>
 <li>Esquecer que <code>input()</code> sempre devolve <b>string</b>, mesmo que a pessoa digite um número.</li>
+<li>Confiar que o usuário vai digitar o que você espera: no jogo, digitar <code>abc</code> faz <code>int("abc")</code> dar <code>ValueError</code> e o programa para. Validar a entrada é o primeiro passo de programa seguro.</li>
 <li>Rodar um script baixado da internet sem ler o que ele faz.</li>
 </ul>
 <h3>Como explicar numa entrevista</h3>
@@ -108,8 +159,9 @@ for ip, total in falhas.items():
         "Explicar o que é uma string e usar índice, fatia e métodos",
         "Ler um if/elif/else e explicar a indentação",
         "Ler um laço for e uma função com return",
+        "Explicar o jogo de adivinhar o número linha por linha",
         "Dizer três usos de Python num SOC",
-        "Acertar 8 de 10 no quiz de Python",
+        "Acertar 10 de 13 no quiz de Python",
     ],
 }
 
@@ -125,6 +177,7 @@ JAVASCRIPT = {
 <p>Uma página é uma casa: o <b>HTML</b> é a estrutura (paredes, portas), o <b>CSS</b> é a decoração (cores, tamanhos) e o <b>JavaScript</b> é a parte elétrica: o que acontece quando você aperta o interruptor.</p>
 <h3>Onde testar: o Console do navegador</h3>
 <p>Aperte <b>F12</b> (DevTools) e abra a aba <b>Console</b>. Ali você digita JavaScript e vê o resultado. <code>console.log("oi")</code> escreve uma mensagem no Console; é o "print" do JS.</p>
+<p>Fora do navegador, o <b>Node.js</b> roda um arquivo JS no terminal: <code>node demo.js</code>.</p>
 <h3>Variáveis: let, const e var</h3>
 <pre>let tentativas = 3;          // pode mudar depois
 const usuario = "j.silva";   // não pode receber outro valor
@@ -166,6 +219,48 @@ for (const ip of ips) {
 <li><code>&amp;&amp;</code> é "e", <code>||</code> é "ou", <code>!</code> é "não".</li>
 <li>Função curta (arrow function): <code>const dobro = (n) =&gt; n * 2;</code></li>
 </ul>
+<h3>O jogo de adivinhar o número, agora em JavaScript</h3>
+<p>A mesma lógica do tópico de Python, com outra escrita. O sorteio:</p>
+<pre>const secret = Math.floor(Math.random() * 20) + 1;</pre>
+<ul>
+<li><code>Math.random()</code> dá um decimal de 0 até quase 1 (ex.: 0.372).</li>
+<li><code>* 20</code> estica para 0 até quase 20 (ex.: 7.44).</li>
+<li><code>Math.floor()</code> arredonda para baixo (7.44 vira 7): fica de 0 a 19.</li>
+<li><code>+ 1</code> empurra para 1 a 20.</li>
+</ul>
+<p>O secreto é <code>const</code> porque não muda; <code>tries</code> e <code>guess</code> são <code>let</code> porque mudam a cada palpite. A versão final, sem a parte que prepara a leitura do teclado:</p>
+<pre>let tries = 0;
+let guess = 0;
+console.log("I'm thinking of a number between 1 and 20");
+
+while (guess !== secret) {
+  const text = await rl.question("Take a guess: ");  // devolve texto
+  guess = parseInt(text, 10);                         // texto → inteiro (base 10)
+  tries = tries + 1;
+
+  if (guess &lt; 1 || guess &gt; 20) {
+    console.log("That number is out of range. Try again.");
+  } else if (guess &lt; secret) {
+    console.log("Too low, try again.");
+  } else if (guess &gt; secret) {
+    console.log("Too high, try again.");
+  } else {
+    console.log("You got it in", tries, "tries!");
+  }
+}</pre>
+<p>As linhas de preparação (<code>import * as readline ...</code>, <code>rl = readline.createInterface(...)</code>) servem só para ler o teclado no Node.js. O <code>try { ... } finally { rl.close(); }</code> em volta garante que a leitura do teclado é fechada no fim, mesmo se der erro. <code>await</code> quer dizer "espere a pessoa digitar antes de continuar".</p>
+<h3>Python × JavaScript: o mesmo programa, palavras diferentes</h3>
+<table><tr><th>Ideia</th><th>Python</th><th>JavaScript</th></tr>
+<tr><td>Mostrar na tela</td><td><code>print()</code></td><td><code>console.log()</code></td></tr>
+<tr><td>Criar variável</td><td><code>tries = 0</code></td><td><code>let tries = 0;</code> (ou <code>const</code>)</td></tr>
+<tr><td>Texto → número</td><td><code>int(text)</code></td><td><code>parseInt(text, 10)</code></td></tr>
+<tr><td>Sortear de 1 a 20</td><td><code>random.randint(1, 20)</code></td><td><code>Math.floor(Math.random() * 20) + 1</code></td></tr>
+<tr><td>Senão se</td><td><code>elif</code></td><td><code>else if</code></td></tr>
+<tr><td>Ou / e / não</td><td><code>or</code> / <code>and</code> / <code>not</code></td><td><code>||</code> / <code>&amp;&amp;</code> / <code>!</code></td></tr>
+<tr><td>Diferente</td><td><code>!=</code></td><td><code>!==</code></td></tr>
+<tr><td>Bloco</td><td>dois-pontos + indentação</td><td>chaves <code>{ }</code></td></tr>
+<tr><td>Comentário</td><td><code>#</code></td><td><code>//</code></td></tr></table>
+<p><b>Teste curioso:</b> digite <code>abc</code> no jogo em JS. <code>parseInt("abc")</code> dá <code>NaN</code> ("não é um número"), e <b>toda</b> comparação com NaN é falsa. Então nenhum <code>if</code> bate, cai no <code>else</code> e o programa diz "You got it"... e continua pedindo palpites, porque NaN também é diferente do secreto. O Python, no mesmo caso, para com erro. Os dois mostram a mesma lição: <b>nunca confie na entrada do usuário</b>.</p>
 <h3>Mexendo na página: o DOM</h3>
 <ul>
 <li>O <b>DOM</b> é a página vista como uma árvore de elementos que o JS pode ler e alterar.</li>
@@ -202,10 +297,11 @@ for (const ip of ips) {
         "Explicar o papel do HTML, do CSS e do JavaScript",
         "Usar o Console do DevTools e o console.log",
         "Diferenciar let, const e var",
+        "Comparar o jogo em Python e em JavaScript (elif × else if, or × ||, int × parseInt)",
         "Explicar a diferença entre == e ===",
         "Explicar o que é o DOM e por que innerHTML pode ser perigoso",
         "Explicar XSS e reconhecer JavaScript ofuscado",
-        "Acertar 8 de 10 no quiz de JavaScript",
+        "Acertar 10 de 13 no quiz de JavaScript",
     ],
 }
 
@@ -219,6 +315,21 @@ SQL = {
 <p>Um <b>banco de dados</b> é um lugar organizado para guardar e buscar dados. <b>SQL</b> (Structured Query Language) é a linguagem para <b>perguntar</b> e <b>mexer</b> nesses dados.</p>
 <h3>Comparação do dia a dia</h3>
 <p>Pense numa <b>planilha</b> do Excel. Cada aba é uma <b>tabela</b>, cada coluna é um <b>campo</b> (nome, e-mail) e cada linha é um <b>registro</b> (uma pessoa). O banco é uma planilha gigante, rápida, que muitos sistemas usam ao mesmo tempo sem bagunçar.</p>
+<h3>Começando pelo café</h3>
+<p>Um café anota cada pedido num caderno: bebida, preço e horário. Com o tempo, responder "quantos cafés vendemos hoje?" vira ler página por página. No banco, os pedidos ficam numa tabela, e o computador responde em segundos, mesmo com milhares de pedidos.</p>
+<ul>
+<li>Tabela <code>Orders</code> (pedidos): colunas <code>id, drink, price, time</code>. <b>Cada linha é um pedido.</b></li>
+<li>Tabela <code>Menu</code> (cardápio): colunas <code>drink, price</code>.</li>
+<li>Uma <b>coluna</b> guarda um tipo de informação (todos os preços). Uma <b>linha</b> guarda tudo sobre um único pedido. Chegou um pedido novo? Mais uma linha. Apagou um pedido? Só aquela linha some.</li>
+</ul>
+<table><tr><th>Pergunta do dono</th><th>Consulta (query)</th></tr>
+<tr><td>Mostre todos os pedidos</td><td><code>SELECT * FROM Orders;</code></td></tr>
+<tr><td>Só a bebida e o preço</td><td><code>SELECT drink, price FROM Orders;</code></td></tr>
+<tr><td>Só os pedidos de café</td><td><code>SELECT * FROM Orders WHERE drink = 'Coffee';</code></td></tr>
+<tr><td>Do mais barato ao mais caro</td><td><code>SELECT * FROM Orders ORDER BY price;</code></td></tr>
+<tr><td>Do mais caro ao mais barato</td><td><code>SELECT * FROM Orders ORDER BY price DESC;</code></td></tr>
+<tr><td>Cafés, do mais caro ao mais barato</td><td><code>SELECT * FROM Orders WHERE drink = 'Coffee' ORDER BY price DESC;</code></td></tr></table>
+<p>Uma consulta com <code>SELECT</code> <b>só lê</b>: não muda nada na tabela. Quem muda são <code>INSERT</code>, <code>UPDATE</code> e <code>DELETE</code>, mais abaixo. A ordem das partes é sempre <b>SELECT → FROM → WHERE → ORDER BY</b>.</p>
 <h3>As palavras do banco relacional</h3>
 <ul>
 <li><b>SGBD</b> (o programa do banco): MySQL, PostgreSQL, Microsoft SQL Server, Oracle, SQLite.</li>
@@ -281,6 +392,7 @@ JOIN usuarios u ON u.usuario = l.usuario;</pre>
 <li>Consultas de SIEM seguem a mesma lógica: <b>filtrar → contar por campo → ordenar</b>. <code>WHERE</code> vira <code>where</code> no KQL; <code>GROUP BY</code> vira <code>stats count by</code> no SPL e <code>summarize count() by</code> no KQL.</li>
 <li>Muitas ferramentas (osquery, alguns EDRs, o próprio Sentinel por baixo) deixam consultar o ambiente com SQL ou algo bem parecido.</li>
 <li>Um banco cheio de dados pessoais exposto na internet é incidente e pode envolver a <b>LGPD/GDPR</b>.</li>
+<li><b>E se alguém pudesse mudar ou apagar pedidos do café sem permissão?</b> As vendas não fechariam, alguém poderia esconder um desvio de dinheiro e ninguém saberia o que é verdade. Isso fere a <b>integridade</b> (o I da tríade CIA). As defesas: cada pessoa só com a permissão que precisa (quem atende só faz INSERT; quem analisa só SELECT), <b>log de auditoria</b> de quem mudou o quê, e backup para voltar atrás. No SOC, um <code>DELETE</code> ou <code>UPDATE</code> em massa fora do horário, ou feito por uma conta que normalmente só lê, é motivo de alerta.</li>
 </ul>
 <h3>Erros comuns</h3>
 <ul>
@@ -296,11 +408,12 @@ JOIN usuarios u ON u.usuario = l.usuario;</pre>
     "chk": [
         "Explicar tabela, coluna, linha, chave primária e chave estrangeira",
         "Escrever um SELECT com WHERE, ORDER BY e LIMIT",
+        "Consultar a tabela do café: colunas, filtro e ordem (ASC e DESC)",
         "Contar por campo com COUNT e GROUP BY",
         "Explicar o perigo de UPDATE e DELETE sem WHERE",
         "Explicar SQL injection e como prevenir",
         "Reconhecer sinais de SQL injection num log web",
-        "Acertar 8 de 10 no quiz de SQL",
+        "Acertar 10 de 13 no quiz de SQL",
     ],
 }
 
@@ -314,6 +427,7 @@ SW_RESUMOS = {
         "= guarda valor; == compara. Blocos são definidos pela indentação e o if termina com dois-pontos.",
         "for percorre listas e arquivos; def cria função; return devolve o resultado.",
         "No SOC: automatizar consultas de IPs/hashes por API, analisar logs, decodificar Base64.",
+        "Jogo de adivinhar: random.randint sorteia, input + int leem, if/elif/else dá a dica, while guess != secret repete.",
     ],
     "javascript": [
         "HTML = estrutura, CSS = aparência, JavaScript = comportamento. JS roda no navegador e no Node.js.",
@@ -322,6 +436,7 @@ SW_RESUMOS = {
         "== converte o tipo (\"5\" == 5 é true); === compara valor e tipo. Use ===.",
         "DOM = a página como árvore. innerHTML com texto do usuário abre espaço para XSS; prefira textContent.",
         "Sinais de JS malicioso: eval(), atob(), texto picado e anexos .html ou .js.",
+        "Jogo em JS: Math.floor(Math.random()*20)+1, parseInt(text, 10), else if, || e while (guess !== secret). Roda com node arquivo.js.",
     ],
     "sql": [
         "Banco relacional = tabelas com colunas (campos) e linhas (registros), ligadas por chaves.",
@@ -330,6 +445,7 @@ SW_RESUMOS = {
         "UPDATE e DELETE sem WHERE mudam todas as linhas: teste antes com SELECT.",
         "SQL injection: o texto digitado vira parte da consulta (admin' --, ' OR '1'='1). Previna com prepared statements.",
         "Nos logs, procure aspas, --, UNION SELECT, OR 1=1, SLEEP( e confira código e tamanho da resposta.",
+        "SELECT só lê. Ordem: SELECT → FROM → WHERE → ORDER BY (DESC = maior primeiro).",
     ],
 }
 
@@ -395,6 +511,24 @@ SW_Q = [
      ["Isso é tarefa física de suporte.", "O script ajuda o SIEM, não o substitui.", "Fazer à mão é justamente o que o script evita."],
      "import requests e import base64 são duas das bibliotecas mais usadas nessas tarefas.",
      "Um script lê 300 hashes de um arquivo e devolve só os marcados como maliciosos."),
+    ("Python", "No jogo de adivinhar, o secreto é 10 e a pessoa digita 15. O que aparece?",
+     ["Too high, try again.", "Too low, try again.", "That number is out of range. Try again.", "You got it in 1 tries!"],
+     "15 está entre 1 e 20 (1ª condição falsa), não é menor que 10 (2ª falsa) e é maior que 10: a 3ª condição é verdadeira.",
+     ["Seria se o palpite fosse menor que 10.", "15 está dentro do intervalo de 1 a 20.", "Só acerta quem digita 10."],
+     "No if/elif/else, o Python testa as condições em ordem e roda só o primeiro bloco verdadeiro.",
+     "Digitar 30 → out of range; 5 → too low; 15 → too high; 10 → you got it."),
+    ("Python", "Quando o laço while guess != secret termina?",
+     ["Quando o palpite fica igual ao número secreto", "Depois de exatamente 20 tentativas", "Quando o palpite é maior que 20", "Nunca, é um laço infinito"],
+     "!= quer dizer \"diferente\". O laço repete enquanto forem diferentes; quando a pessoa acerta, a condição fica falsa e ele para.",
+     ["Não há limite de tentativas no código.", "Fora do intervalo só mostra a mensagem e continua.", "Ele termina no acerto."],
+     "O while testa a condição antes de cada volta.",
+     "Secreto 10: palpites 5, 15, 13, 10 → na 4ª volta 10 != 10 é falso e o laço acaba."),
+    ("Python", "Por que o jogo começa com guess = 0?",
+     ["Porque 0 nunca é o secreto (1 a 20), então o while roda pelo menos uma vez", "Porque o Python exige que todo número comece em 0", "Para o jogo terminar logo", "Porque 0 é o número secreto"],
+     "Se guess começasse igual ao secreto, a condição guess != secret já seria falsa e o jogo nem pediria palpite.",
+     ["Variáveis podem começar com qualquer valor.", "É o contrário: garante que o jogo comece.", "O secreto é sorteado de 1 a 20."],
+     "Escolher um valor inicial \"impossível\" é um truque comum para entrar num laço.",
+     "secret = random.randint(1, 20); guess = 0 → 0 != secret é sempre verdadeiro na primeira vez."),
     # ---------------------------------------------------------------- JavaScript
     ("JS", "Onde o JavaScript de um site normalmente roda?",
      ["No navegador do usuário", "Só no servidor do banco de dados", "Na placa de rede", "Dentro do Excel"],
@@ -456,6 +590,24 @@ SW_Q = [
      ["JS compara textos normalmente.", "No site, ele roda no navegador.", "O formulário não some."],
      "Com o DevTools ou uma ferramenta como o Burp, dá para mandar qualquer coisa direto ao servidor.",
      "O campo aceita só números no navegador, mas a requisição enviada à mão leva ' OR 1=1 --."),
+    ("JS", "Que valores Math.floor(Math.random() * 20) + 1 pode gerar?",
+     ["Inteiros de 1 a 20", "Decimais entre 0 e 1", "Inteiros de 0 a 20", "Inteiros de 1 a 21"],
+     "random dá 0 até quase 1; * 20 vira 0 até quase 20; floor arredonda para baixo (0 a 19); + 1 empurra para 1 a 20.",
+     ["Isso é só o Math.random().", "Sem o + 1 seria de 0 a 19, e o 20 nunca sai.", "Math.random() nunca chega a 1, então 21 é impossível."],
+     "É o equivalente ao random.randint(1, 20) do Python.",
+     "Math.random() = 0.372 → 7.44 → 7 → 8."),
+    ("JS", "Para que serve parseInt(text, 10) no jogo?",
+     ["Converter o texto digitado num número inteiro, na base 10", "Mostrar o número na tela", "Sortear um número de 1 a 10", "Limitar a 10 tentativas"],
+     "rl.question() devolve texto. parseInt transforma em número; o 10 diz que é base decimal.",
+     ["Mostrar é console.log().", "Sortear é Math.random().", "O 10 é a base numérica, não um limite."],
+     "Se o texto não for número, parseInt devolve NaN (Not a Number).",
+     "parseInt(\"15\", 10) → 15. parseInt(\"abc\", 10) → NaN."),
+    ("JS", "Como se escreve \"ou\" e \"diferente\" em JavaScript?",
+     ["|| e !==", "or e !=", "&& e ===", "| e <>"],
+     "|| é \"ou\" e !== é \"diferente\" (sem converter o tipo).",
+     ["or e != são do Python (!= também existe em JS, mas converte o tipo).", "&& é \"e\" e === é \"igual\".", "<> é \"diferente\" em SQL, não em JS."],
+     "No jogo: if (guess < 1 || guess > 20) e while (guess !== secret).",
+     "Python: if guess < 1 or guess > 20:  →  JS: if (guess < 1 || guess > 20) {"),
     # ---------------------------------------------------------------- SQL
     ("SQL", "Num banco de dados relacional, o que é uma chave primária?",
      ["A coluna que identifica cada linha sem repetir, como o id", "A senha do administrador do banco", "A primeira linha da tabela", "Uma coluna que pode ter valores repetidos à vontade"],
@@ -517,4 +669,22 @@ SW_Q = [
      ["Splunk usa SPL e Sentinel usa KQL.", "SIEM guarda logs para investigar.", "A lógica é muito parecida."],
      "WHERE ≈ where (KQL) / search (SPL). GROUP BY ≈ summarize by / stats by. ORDER BY ≈ sort.",
      "SQL: SELECT ip, COUNT(*) ... GROUP BY ip  →  KQL: | summarize count() by IpAddress"),
+    ("SQL", "Qual consulta mostra só a bebida e o preço de todos os pedidos?",
+     ["SELECT drink, price FROM Orders;", "SELECT * FROM Orders;", "SELECT Orders FROM drink, price;", "SELECT drink, price WHERE Orders;"],
+     "Depois do SELECT vêm as colunas que você quer; depois do FROM, a tabela.",
+     ["O * traz todas as colunas.", "A ordem está trocada: colunas no SELECT, tabela no FROM.", "Falta o FROM; WHERE serve para filtrar."],
+     "Escolher só as colunas necessárias deixa o resultado mais fácil de ler.",
+     "Tabela Orders (id, drink, price, time) → só drink e price."),
+    ("SQL", "Qual consulta mostra os pedidos de Coffee, do mais caro para o mais barato?",
+     ["SELECT * FROM Orders WHERE drink = 'Coffee' ORDER BY price DESC;", "SELECT * FROM Orders ORDER BY price WHERE drink = 'Coffee';", "SELECT * FROM Orders WHERE drink = 'Coffee' ORDER BY price;", "SELECT Coffee FROM Orders DESC;"],
+     "Primeiro filtra (WHERE), depois ordena (ORDER BY). DESC = do maior para o menor.",
+     ["O WHERE vem antes do ORDER BY.", "Sem DESC a ordem é do mais barato para o mais caro.", "Coffee é um valor da coluna drink, não uma coluna."],
+     "Ordem das partes: SELECT → FROM → WHERE → ORDER BY.",
+     "No café da sala, essa consulta devolve 10 pedidos de Coffee."),
+    ("SQL", "O que acontece com os dados da tabela quando você roda um SELECT?",
+     ["Nada: o SELECT só lê e mostra o resultado", "As linhas mostradas são apagadas", "A tabela é ordenada para sempre", "Uma cópia da tabela é criada no banco"],
+     "Consulta com SELECT não muda nada. Quem muda dados são INSERT, UPDATE e DELETE.",
+     ["Apagar é DELETE.", "ORDER BY só ordena o resultado mostrado.", "Nenhuma tabela nova é criada."],
+     "Por isso dá para treinar SELECT à vontade sem medo de estragar os dados.",
+     "SELECT * FROM Orders ORDER BY price DESC; mostra ordenado, mas a tabela continua igual."),
 ]
