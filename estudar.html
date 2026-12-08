@@ -403,6 +403,14 @@ main{padding-bottom:16px}
 .etag{margin-left:0;width:100%}
 .erate button,.rops button{font-size:12px;padding:10px 4px}
 }
+
+/* Revisar hoje (aba Hoje) */
+.rvh{display:flex;flex-direction:column;gap:14px}
+.rvh>p{margin:0}
+.rvg{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--bd)}
+.rvt{display:flex;gap:10px;align-items:center}
+.rvl{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
+.rvg .btn{align-self:flex-start}
 /* <<< curso */
 </style></head><body>
 <header class="hero" id="hero"><div class="hr"><div class="av">S</div><div class="who"><div class="hi">Olá! Bons estudos</div><div class="sb">Do Service Desk ao SOC · Mini SOC Lab</div></div></div><div class="bar"><i id="bar"></i></div><div class="pct" id="pct"></div><div class="stats"><div><b id="s1">0%</b><span>do curso</span></div><div><b id="s2">0</b><span>perguntas</span></div><div><b id="s3">0</b><span>tópicos</span></div></div></header>
@@ -1903,12 +1911,12 @@ function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Ma
 let QZ=null;
 function start(n){const s=shuf(MQ.map((_,i)=>i)).sort((a,b)=>((S.miss[b]||0)>0)-((S.miss[a]||0)>0));QZ={ids:shuf(s.slice(0,n)),i:0,s:0,wrong:[],pick:{},opts:null,done:0,saved:0};rQ()}
 function ans(b,ok,id){if(QZ.done)return;QZ.done=1;const bs=[...$("ops").children];bs.forEach((x,k)=>{x.disabled=true;if(QZ.opts[k][1]&&!QZ.sim)x.classList.add("g")});
-(QZ.res=QZ.res||[]).push([id,ok]);track(id,ok);if(ok)QZ.s++;else{if(!QZ.sim)b.classList.add("r");QZ.wrong.push(id);QZ.pick[id]=b.textContent;S.miss[id]=(S.miss[id]||0)+1}
+(QZ.res=QZ.res||[]).push([id,ok]);track(id,ok);if(ok){QZ.s++;if(S.miss[id]>0){S.fix=S.fix||{};S.fix[id]=1}}else{if(!QZ.sim)b.classList.add("r");QZ.wrong.push(id);QZ.pick[id]=b.textContent;S.miss[id]=(S.miss[id]||0)+1;if(S.fix)delete S.fix[id]}
 save();if(QZ.sim){setTimeout(()=>{QZ.i++;QZ.opts=null;QZ.done=0;rQ()},350);return}$("fb").innerHTML=`<div class="a">${ok?`<b>Correto.</b><p>Resposta: <b>${esc(MQ[id][2][0])}</b></p>${ex(id)}`:`<b>Não foi dessa vez.</b><p>Você marcou: ${esc(b.textContent)}</p><p><b>O que isso é:</b> ${esc(wrOf(id,b.textContent))}</p><p>Resposta certa: <b>${esc(MQ[id][2][0])}</b></p>${ex(id)}`}</div><div class="row"><button class="btn p" id="nx">Próxima</button></div>`;
 $("nx").onclick=()=>{QZ.i++;QZ.opts=null;QZ.done=0;rQ()}}
 function rQ(){const el=$("v1");
 if(!QZ){const h=S.hist.slice(-3).map(x=>x.s+"/"+x.t).join(", ")||"nenhum ainda";
-el.innerHTML=`<div class="card"><div class="q">Quiz de revisão</div><p class="mu">${dayInfo()}</p><p class="mu">${MQ.length} perguntas no banco. Últimos resultados: ${h}. As que você errou aparecem primeiro.</p><div class="row"><button class="btn p" id="q10">Quiz do dia (10)</button></div><div class="row"><button class="btn" id="qall">Todas as perguntas</button></div><div class="row"><button class="btn" id="qerr">Revisar meus erros (${Object.keys(S.miss).filter(k=>S.miss[k]>0).length})</button></div><div class="row"><button class="btn" id="qsr">Revisão espaçada (${dueN()} vencidas)</button></div><div class="row"><button class="btn" id="qsim">Simulado: 20 perguntas, 20 min</button></div></div>`;
+el.innerHTML=`<div class="card"><div class="q">Quiz de revisão</div><p class="mu">${dayInfo()}</p><p class="mu">${MQ.length} perguntas no banco. Últimos resultados: ${h}. As que você errou aparecem primeiro.</p><div class="row"><button class="btn p" id="q10">Quiz do dia (10)</button></div><div class="row"><button class="btn" id="qall">Todas as perguntas</button></div><div class="row"><button class="btn" id="qerr">Revisar meus erros (${MQ.map((_,i)=>i).filter(missOpen).length})</button></div><div class="row"><button class="btn" id="qsr">Revisão espaçada (${dueN()} vencidas)</button></div><div class="row"><button class="btn" id="qsim">Simulado: 20 perguntas, 20 min</button></div></div>`;
 $("q10").onclick=()=>start(10);$("qall").onclick=()=>start(MQ.length);$("qerr").onclick=()=>startE();$("qsr").onclick=()=>startSR();$("qsim").onclick=()=>startSim();return}
 if(QZ.i>=QZ.ids.length){const n=QZ.ids.length;if(!QZ.saved){QZ.saved=1;S.hist.push({s:QZ.s,t:n});autoTick();if(QZ.rc)markToday("rec");if(QZ.mode=="sr")markToday("sr");save()}
 el.innerHTML=`<div class="card"><div class="q">Resultado: ${QZ.s} de ${n} (${Math.round(100*QZ.s/n)}%)</div><p class="mu">${topicBreak()}</p>${TICKED.length?`<p><b>✅ Marquei no checklist:</b> ${esc(TICKED.join(", "))}</p>`:""}${QZ.wrong.length?`<p>Revise estes temas:</p><p class="mu">${esc([...new Set(QZ.wrong.map(i=>MQ[i][0]))].join(", "))}</p><h2>Questões para revisar</h2>${QZ.wrong.map(i=>`<div class="card"><p><b>${esc(MQ[i][1])}</b></p><p>Você marcou: ${esc(QZ.pick[i]||"")}</p><p><b>O que isso é:</b> ${esc(wrOf(i,QZ.pick[i]))}</p><p>Resposta certa: <b>${esc(MQ[i][2][0])}</b></p>${ex(i)}</div>`).join("")}`:`<p>Perfeito!</p>`}<div class="row"><button class="btn p" id="again">Novo quiz</button></div>${QZ.tp?`<div class="row"><button class="btn p" id="qback">← Voltar ao tópico</button></div>`:""}</div>`;
@@ -2665,7 +2673,7 @@ const m=t.chk[qi].match(/Acertar (\d+) de (\d+)/),need=+m[1]/+m[2],r=(QZ.res||[]
 if(r.length>=Math.min(5,total)&&r.filter(x=>x[1]).length/r.length>=need){S.tdone[k]=true;TICKED.push(t.n)}})}
 function wrOf(id,t){const k=MQ[id][2].indexOf(t);return (WR[id]||[])[k-1]||"Essa opção não responde ao que a pergunta pede."}
 S.apps=S.apps||[];
-function startE(){const ids=MQ.map((_,i)=>i).filter(i=>S.miss[i]>0);if(!ids.length){toast("Você ainda não errou nenhuma pergunta.");return}QZ={mode:"err",ids:shuf(ids).slice(0,15),i:0,s:0,wrong:[],pick:{},opts:null,done:0,saved:0};rQ()}
+function startE(){const ids=MQ.map((_,i)=>i).filter(missOpen);if(!ids.length){toast("Nenhum erro para refazer. Tudo certo!");return}QZ={mode:"err",ids:shuf(ids).slice(0,15),i:0,s:0,wrong:[],pick:{},opts:null,done:0,saved:0};rQ()}
 function topicBreak(){const m={};(QZ.res||[]).forEach(([id,ok])=>{const k=MQ[id][0];m[k]=m[k]||[0,0];m[k][1]++;if(ok)m[k][0]++});return Object.entries(m).map(([k,v])=>k+": "+v[0]+"/"+v[1]).join(" · ")}
 function appsHTML(){let h=`<div class="card"><input type="text" id="ae" placeholder="Empresa"><input type="text" id="ar" placeholder="Cargo"><div class="row"><button class="btn p" id="aa">Adicionar candidatura</button></div></div>`;
 S.apps.forEach((a,i)=>h+=`<div class="card"><b>${esc(a.e)}</b> · ${esc(a.r)}<div class="row"><select data-i="${i}" style="flex:1;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:15px system-ui">${["Enviada","Entrevista","Oferta","Recusada"].map(s=>`<option ${s==a.s?"selected":""}>${s}</option>`).join("")}</select><button class="btn r" data-d="${i}" style="flex:none;width:80px">Apagar</button></div></div>`);
@@ -2833,8 +2841,8 @@ const T=[...(tot?[{id:"rec",ic:"🧠",t:"Recapitular: 10 perguntas misturadas",s
 const isD=x=>!!(h.t[x.id]||x.auto),core=T.filter(x=>!x.extra),dn=core.filter(isD).length,sk=hStreak();
 const row=x=>{const d=isD(x);return `<div class="task ${d?"d":""}${x.auto&&!h.t[x.id]?" auto":""}" data-id="${x.id}"><div class="th"><span class="ti">${x.ic}</span><div class="tb"><b>${esc(x.t)}</b><span class="mu">${esc(x.s)}</span></div><input type="checkbox" data-c="${x.id}" aria-label="Tarefa feita" ${d?"checked":""} ${x.man||x.note?"":"disabled"}></div>${x.b?`<button class="btn ${x.id=="rec"&&!d?"p":""}" data-b="${x.id}">${x.b}</button>`:""}${x.note?`<textarea id="hjn" placeholder="Hoje eu aprendi que...">${esc(h.n||"")}</textarea><div class="row"><button class="btn" id="hjm">Ditar</button><button class="btn p" id="hjs">Salvar</button></div><p class="mu" id="hjmsg"></p>`:""}</div>`};
 const ns=nextStep(tp),wt=where(tp),L0=trilha(),dn0=L0.filter(x=>tStatus(x.t)=="done").length;
-el.innerHTML=`<div class="cont" style="--c:${COL[((wt&&wt.mi)||0)%COL.length]}"><span class="k">${tStatus(tp)=="new"&&!dn0?"Comece por aqui":"Continue de onde parou"}</span><div class="ct"><span class="ic">${tp.ic}</span><div><b>${esc(tp.n)}</b><span class="mu">${wt&&wt.m?`Módulo ${wt.mi+1} · ${esc(wt.m.n)}`:""}</span></div></div><div class="cs">Próximo passo: <b>${esc(ns[1])}</b></div><span class="bar"><i style="width:${tPct(tp)}%"></i></span><button class="btn p" id="hcont">${tStatus(tp)=="new"?"Começar":"Continuar"} →</button><span class="mu cf">${dn0} de ${L0.length} tópicos da trilha concluídos</span></div><div class="sum"><div class="sn"><b>${dn}</b><span>de ${core.length}</span></div><div class="sx"><div class="sl">tarefas de hoje</div><span class="bar"><i style="width:${100*dn/core.length}%"></i></span><div class="chips">${sk?`<span class="chip">${sk} dia${sk>1?"s":""} seguido${sk>1?"s":""}</span>`:`<span class="chip off">3 tarefas contam como um dia</span>`}${tot?`<span class="chip off">${tot} respondidas · ${Math.round(100*ok/tot)}% de acerto</span>`:""}</div></div></div>`+nudgeCard()+`<h2>Para fazer hoje</h2>`+core.map(row).join("")+`<p class="mu">Marque as tarefas manuais quando terminar. Recapitulação, revisão, desafio e chamado são marcados sozinhos.</p>`;
-el.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>T.find(x=>x.id==b.dataset.b).f());$("hcont").onclick=()=>openTopic(tp);nudgeBind(el,rHj);
+el.innerHTML=`<div class="cont" style="--c:${COL[((wt&&wt.mi)||0)%COL.length]}"><span class="k">${tStatus(tp)=="new"&&!dn0?"Comece por aqui":"Continue de onde parou"}</span><div class="ct"><span class="ic">${tp.ic}</span><div><b>${esc(tp.n)}</b><span class="mu">${wt&&wt.m?`Módulo ${wt.mi+1} · ${esc(wt.m.n)}`:""}</span></div></div><div class="cs">Próximo passo: <b>${esc(ns[1])}</b></div><span class="bar"><i style="width:${tPct(tp)}%"></i></span><button class="btn p" id="hcont">${tStatus(tp)=="new"?"Começar":"Continuar"} →</button><span class="mu cf">${dn0} de ${L0.length} tópicos da trilha concluídos</span></div><div class="sum"><div class="sn"><b>${dn}</b><span>de ${core.length}</span></div><div class="sx"><div class="sl">tarefas de hoje</div><span class="bar"><i style="width:${100*dn/core.length}%"></i></span><div class="chips">${sk?`<span class="chip">${sk} dia${sk>1?"s":""} seguido${sk>1?"s":""}</span>`:`<span class="chip off">3 tarefas contam como um dia</span>`}${tot?`<span class="chip off">${tot} respondidas · ${Math.round(100*ok/tot)}% de acerto</span>`:""}</div></div></div>`+nudgeCard()+revCard()+`<h2>Para fazer hoje</h2>`+core.map(row).join("")+`<p class="mu">Marque as tarefas manuais quando terminar. Recapitulação, revisão, desafio e chamado são marcados sozinhos.</p>`;
+el.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>T.find(x=>x.id==b.dataset.b).f());$("hcont").onclick=()=>openTopic(tp);nudgeBind(el,rHj);revBind();
 el.querySelectorAll("input[data-c]").forEach(c=>c.onchange=()=>{const x=T.find(t=>t.id==c.dataset.c);if(x.note)return;hojeD().t[x.id]=c.checked;save();rHj()});
 $("hjs").onclick=()=>{const v=$("hjn").value.trim(),hd=hojeD();hd.n=v;hd.t.note=!!v;save();rHj();toast(v?"Anotação salva.":"Anotação apagada.")};
 $("hjm").onclick=()=>dictate($("hjn"),"pt-BR",$("hjm"),$("hjmsg"))}
@@ -3208,6 +3216,39 @@ function nudgeCard() {
 function nudgeBind(el, again) {
   if ($("ndgo")) $("ndgo").onclick = () => window.soclabAccount && window.soclabAccount.open();
   if ($("ndno")) $("ndno").onclick = () => { S.nudge = Date.now() + 7 * 864e5; save(); again() };
+}
+
+/* ===== Revisar hoje (aba Hoje): o que você errou ou marcou para treinar, de todos os tópicos =====
+   - quiz: perguntas erradas que você ainda não acertou depois (S.miss e S.fix)
+   - entrevista: respostas avaliadas como "Preciso treinar" (S.ent.last = 0 e S.iv = 0, do treino antigo)
+   - chamados e casos do SOC com nota abaixo de 70 */
+function missOpen(i) { return (S.miss[i] || 0) > 0 && !(S.fix || {})[i] }
+function revItems() {
+  const quiz = MQ.map((_, i) => i).filter(missOpen);
+  const last = (S.ent && S.ent.last) || {}, ent = entBank().filter(x => last[x.id] === 0);
+  const old = Object.keys(S.iv || {}).filter(k => S.iv[k] === 0 && IQ[k]).map(Number);
+  const tk = TK.filter(t => tkRes(t.id) && !tkOk(t.id));
+  return { quiz, ent, old, tk, n: quiz.length + ent.length + old.length + tk.length };
+}
+function revCard() {
+  const R = revItems();
+  if (!R.n) return "";
+  const li = a => `<ul class="rvl">${a.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}${a.length > 3 ? `<li class="mu">e mais ${a.length - 3}</li>` : ""}</ul>`;
+  let h = `<h2>Revisar hoje</h2><div class="card rvh"><p class="mu">O que você errou ou marcou para treinar, de todos os tópicos. Cada item sai da lista quando você acerta.</p>`;
+  if (R.quiz.length) h += `<div class="rvg"><div class="rvt"><span>❌</span><b>${R.quiz.length} pergunta${R.quiz.length > 1 ? "s" : ""} do quiz para acertar</b></div>${li(R.quiz.map(i => MQ[i][1]))}<button class="btn p" id="rvq">Refazer ${R.quiz.length > 15 ? "15 delas" : R.quiz.length > 1 ? "as " + R.quiz.length : "a pergunta"}</button></div>`;
+  const en = R.ent.length + R.old.length;
+  if (en) h += `<div class="rvg"><div class="rvt"><span>🎤</span><b>${en} resposta${en > 1 ? "s" : ""} de entrevista em "Preciso treinar"</b></div>${li(R.ent.map(x => x.q).concat(R.old.map(k => IQ[k][0])))}<button class="btn" id="rve">Treinar de novo</button></div>`;
+  if (R.tk.length) h += `<div class="rvg"><div class="rvt"><span>🎧</span><b>${R.tk.length} chamado${R.tk.length > 1 ? "s" : ""} com nota abaixo de 70</b></div>${li(R.tk.map(t => t.id + " · " + t.titulo + " (" + tkRes(t.id).b + ")"))}<button class="btn" id="rvt">Refazer ${esc(R.tk[0].id)}</button></div>`;
+  return h + `</div>`;
+}
+function revBind() {
+  const R = revItems();
+  if ($("rvq")) $("rvq").onclick = () => { startE(); goTab(1) };
+  if ($("rve")) $("rve").onclick = () => {
+    if (R.ent.length) return entStart({ ids: R.ent.map(x => x.id), role: "mix" });
+    XS = "ent"; II = R.old[0]; goTab(5);
+  };
+  if ($("rvt")) $("rvt").onclick = () => { goTab(9); tkStart(R.tk[0]) };
 }
 /* <<< curso */
 rC();rT();$("s2").textContent=MQ.length;$("s3").textContent=TOP.length;if(!openHash()){goTab(7);welcome()}window.addEventListener("hashchange",openHash);

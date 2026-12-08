@@ -93,6 +93,13 @@ def test_soc_cases_are_a_queue_of_their_own():
         assert code in PAGE, code
 
 
+def test_review_today_collects_what_to_train():
+    """Today shows a "Revisar hoje" card: open quiz misses, interview answers marked "Preciso treinar", low tickets."""
+    for code in ("function revCard()", "nudgeCard()+revCard()", "revBind();", "function missOpen(i)",
+                 "S.fix[id]=1", "if(S.fix)delete S.fix[id]", "filter(missOpen)", "last[x.id] === 0", "!tkOk(t.id)"):
+        assert code in PAGE, code
+
+
 def test_path_has_two_phases():
     topics = load("topicos_novos")
     phases = [m for m in topics.TRILHA if m.get("f")]

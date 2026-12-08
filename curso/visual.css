@@ -279,3 +279,11 @@ main{padding-bottom:16px}
 .etag{margin-left:0;width:100%}
 .erate button,.rops button{font-size:12px;padding:10px 4px}
 }
+
+/* Revisar hoje (aba Hoje) */
+.rvh{display:flex;flex-direction:column;gap:14px}
+.rvh>p{margin:0}
+.rvg{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--bd)}
+.rvt{display:flex;gap:10px;align-items:center}
+.rvl{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
+.rvg .btn{align-self:flex-start}

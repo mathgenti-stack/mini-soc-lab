@@ -241,3 +241,36 @@ function nudgeBind(el, again) {
   if ($("ndgo")) $("ndgo").onclick = () => window.soclabAccount && window.soclabAccount.open();
   if ($("ndno")) $("ndno").onclick = () => { S.nudge = Date.now() + 7 * 864e5; save(); again() };
 }
+
+/* ===== Revisar hoje (aba Hoje): o que você errou ou marcou para treinar, de todos os tópicos =====
+   - quiz: perguntas erradas que você ainda não acertou depois (S.miss e S.fix)
+   - entrevista: respostas avaliadas como "Preciso treinar" (S.ent.last = 0 e S.iv = 0, do treino antigo)
+   - chamados e casos do SOC com nota abaixo de 70 */
+function missOpen(i) { return (S.miss[i] || 0) > 0 && !(S.fix || {})[i] }
+function revItems() {
+  const quiz = MQ.map((_, i) => i).filter(missOpen);
+  const last = (S.ent && S.ent.last) || {}, ent = entBank().filter(x => last[x.id] === 0);
+  const old = Object.keys(S.iv || {}).filter(k => S.iv[k] === 0 && IQ[k]).map(Number);
+  const tk = TK.filter(t => tkRes(t.id) && !tkOk(t.id));
+  return { quiz, ent, old, tk, n: quiz.length + ent.length + old.length + tk.length };
+}
+function revCard() {
+  const R = revItems();
+  if (!R.n) return "";
+  const li = a => `<ul class="rvl">${a.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}${a.length > 3 ? `<li class="mu">e mais ${a.length - 3}</li>` : ""}</ul>`;
+  let h = `<h2>Revisar hoje</h2><div class="card rvh"><p class="mu">O que você errou ou marcou para treinar, de todos os tópicos. Cada item sai da lista quando você acerta.</p>`;
+  if (R.quiz.length) h += `<div class="rvg"><div class="rvt"><span>❌</span><b>${R.quiz.length} pergunta${R.quiz.length > 1 ? "s" : ""} do quiz para acertar</b></div>${li(R.quiz.map(i => MQ[i][1]))}<button class="btn p" id="rvq">Refazer ${R.quiz.length > 15 ? "15 delas" : R.quiz.length > 1 ? "as " + R.quiz.length : "a pergunta"}</button></div>`;
+  const en = R.ent.length + R.old.length;
+  if (en) h += `<div class="rvg"><div class="rvt"><span>🎤</span><b>${en} resposta${en > 1 ? "s" : ""} de entrevista em "Preciso treinar"</b></div>${li(R.ent.map(x => x.q).concat(R.old.map(k => IQ[k][0])))}<button class="btn" id="rve">Treinar de novo</button></div>`;
+  if (R.tk.length) h += `<div class="rvg"><div class="rvt"><span>🎧</span><b>${R.tk.length} chamado${R.tk.length > 1 ? "s" : ""} com nota abaixo de 70</b></div>${li(R.tk.map(t => t.id + " · " + t.titulo + " (" + tkRes(t.id).b + ")"))}<button class="btn" id="rvt">Refazer ${esc(R.tk[0].id)}</button></div>`;
+  return h + `</div>`;
+}
+function revBind() {
+  const R = revItems();
+  if ($("rvq")) $("rvq").onclick = () => { startE(); goTab(1) };
+  if ($("rve")) $("rve").onclick = () => {
+    if (R.ent.length) return entStart({ ids: R.ent.map(x => x.id), role: "mix" });
+    XS = "ent"; II = R.old[0]; goTab(5);
+  };
+  if ($("rvt")) $("rvt").onclick = () => { goTab(9); tkStart(R.tk[0]) };
+}
