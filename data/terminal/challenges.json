@@ -17,7 +17,9 @@
       "siem": {"en": "SIEM and queries (filter, count, sort)", "pt-BR": "SIEM e Consultas (filtrar, contar, ordenar)"},
       "ir": {"en": "Alert triage and incident response", "pt-BR": "Triagem e Resposta a Incidentes"},
       "sysmon": {"en": "Sysmon and EDR", "pt-BR": "Sysmon e EDR"},
-      "cti": {"en": "Threat intel and MITRE ATT&CK", "pt-BR": "Threat Intel e MITRE ATT&CK"}
+      "cti": {"en": "Threat intel and MITRE ATT&CK", "pt-BR": "Threat Intel e MITRE ATT&CK"},
+      "python": {"en": "Python", "pt-BR": "Python"},
+      "sql": {"en": "Databases and SQL", "pt-BR": "Bancos de dados e SQL"}
     }
   },
   "environments": {
@@ -67,6 +69,30 @@
         "logs/ws006_arp.txt": "data/examples/ws006_arp.txt",
         "logs/ws006_netstat.txt": "data/examples/ws006_netstat.txt",
         "logs/ws006_tasklist.txt": "data/examples/ws006_tasklist.txt"
+      }
+    },
+    "python": {
+      "home": "/home/analyst",
+      "files": {
+        "logs/linux_auth.log": "data/examples/linux_auth.log",
+        "logs/windows_security.xml": "data/examples/windows_security.xml",
+        "logs/entra_signins.json": "data/examples/entra_signins.json",
+        "logs/sysmon.json": "data/examples/sysmon.json",
+        "logs/sample_auth_logs.csv": "data/sample_auth_logs.csv",
+        "logs/proxy.csv": "data/examples/proxy.csv",
+        "logs/ws006_ipconfig_all.txt": "data/examples/ws006_ipconfig_all.txt",
+        "logs/ws006_arp.txt": "data/examples/ws006_arp.txt",
+        "logs/ws006_netstat.txt": "data/examples/ws006_netstat.txt",
+        "logs/ws006_tasklist.txt": "data/examples/ws006_tasklist.txt"
+      }
+    },
+    "sql": {
+      "home": "/home/analyst",
+      "files": {
+        "tables/Orders.csv": "data/sql/orders.csv",
+        "tables/Menu.csv": "data/sql/menu.csv",
+        "tables/auth_logs.csv": "data/sample_auth_logs.csv",
+        "tables/proxy.csv": "data/examples/proxy.csv"
       }
     }
   },
@@ -1425,6 +1451,328 @@
       "explanation": {
         "en": "The MAC is 12 hexadecimal characters; the first 6 (3C-52-82) say the maker of the network card. The switch keeps a table of which MAC is on which port, so with the MAC the network team finds the exact cable and can cut the infected computer off the network.",
         "pt-BR": "O MAC tem 12 caracteres hexadecimais; os 6 primeiros (3C-52-82) dizem o fabricante da placa de rede. O switch guarda uma tabela de qual MAC está em qual porta, então com o MAC a equipe de redes acha o cabo exato e pode tirar o computador infectado da rede."
+      }
+    },
+    {
+      "id": "py-01",
+      "environments": ["python"],
+      "level": 1,
+      "topic": "python",
+      "files": ["logs/linux_auth.log"],
+      "roadmap": ["python", "linux"],
+      "title": {"en": "Python: read a file", "pt-BR": "Python: ler um arquivo"},
+      "question": {
+        "en": "Write Python in the editor and press Run. Lab files open by name, e.g. `open(\"logs/linux_auth.log\")`. How many lines does `logs/linux_auth.log` have? Answer with the number only.",
+        "pt-BR": "Escreva Python no editor e aperte Executar. Os arquivos do lab abrem pelo nome, por exemplo `open(\"logs/linux_auth.log\")`. Quantas linhas tem o `logs/linux_auth.log`? Responda só o número."
+      },
+      "hints": [
+        {"en": "`open(name).readlines()` gives a list with one item per line; `len()` counts the items.", "pt-BR": "`open(nome).readlines()` dá uma lista com um item por linha; `len()` conta os itens."},
+        {"en": "`linhas = open(\"logs/linux_auth.log\").readlines()` and then `print(len(linhas))`", "pt-BR": "`linhas = open(\"logs/linux_auth.log\").readlines()` e depois `print(len(linhas))`"}
+      ],
+      "answers": ["45"],
+      "solution": "linhas = open(\"logs/linux_auth.log\").readlines()\nprint(len(linhas))",
+      "explanation": {
+        "en": "Same answer as `wc -l` in bash and `(Get-Content ...).Count` in PowerShell. In Python you build it from small pieces: open the file, make a list of lines, count the list. Those pieces are what scripts that read logs are made of.",
+        "pt-BR": "A mesma resposta do `wc -l` no bash e do `(Get-Content ...).Count` no PowerShell. Em Python você monta com peças pequenas: abrir o arquivo, fazer a lista de linhas, contar a lista. Scripts que leem logs são feitos dessas peças."
+      }
+    },
+    {
+      "id": "py-02",
+      "environments": ["python"],
+      "level": 1,
+      "topic": "python",
+      "files": ["logs/linux_auth.log"],
+      "roadmap": ["python", "segso"],
+      "title": {"en": "Python: a loop with if", "pt-BR": "Python: um loop com if"},
+      "question": {
+        "en": "Write Python in the editor and press Run. Lab files open by name, e.g. `open(\"logs/linux_auth.log\")`. Go through `logs/linux_auth.log` line by line and count the lines with `Failed password`. How many are there?",
+        "pt-BR": "Escreva Python no editor e aperte Executar. Os arquivos do lab abrem pelo nome, por exemplo `open(\"logs/linux_auth.log\")`. Percorra o `logs/linux_auth.log` linha por linha e conte as que têm `Failed password`. Quantas são?"
+      },
+      "hints": [
+        {"en": "Start a counter at 0, and for each line add 1 when the text is in it: `if \"Failed password\" in linha:`.", "pt-BR": "Comece um contador em 0 e, para cada linha, some 1 quando o texto estiver nela: `if \"Failed password\" in linha:`."},
+        {"en": "`total = 0` / `for linha in open(\"logs/linux_auth.log\"):` / `if \"Failed password\" in linha: total += 1` / `print(total)`", "pt-BR": "`total = 0` / `for linha in open(\"logs/linux_auth.log\"):` / `if \"Failed password\" in linha: total += 1` / `print(total)`"}
+      ],
+      "answers": ["19"],
+      "solution": "total = 0\nfor linha in open(\"logs/linux_auth.log\"):\n    if \"Failed password\" in linha:\n        total += 1\nprint(total)",
+      "explanation": {
+        "en": "for + if + a counter is the pattern behind most log scripts. It is the Python version of `grep -c \"Failed password\"`.",
+        "pt-BR": "for + if + contador é o padrão por trás da maioria dos scripts de log. É a versão Python do `grep -c \"Failed password\"`."
+      }
+    },
+    {
+      "id": "py-03",
+      "environments": ["python"],
+      "level": 2,
+      "topic": "python",
+      "files": ["logs/linux_auth.log"],
+      "roadmap": ["python", "segso"],
+      "title": {"en": "Python: names without repeats (set)", "pt-BR": "Python: nomes sem repetir (set)"},
+      "question": {
+        "en": "Write Python in the editor and press Run. Lab files open by name, e.g. `open(\"logs/linux_auth.log\")`. sshd writes `Invalid user NAME` when someone tries an account that does not exist. How many different invalid user names were tried?",
+        "pt-BR": "Escreva Python no editor e aperte Executar. Os arquivos do lab abrem pelo nome, por exemplo `open(\"logs/linux_auth.log\")`. O sshd escreve `Invalid user NOME` quando alguém tenta uma conta que não existe. Quantos nomes de usuário inválidos diferentes foram tentados?"
+      },
+      "hints": [
+        {"en": "A `set` keeps each value once. `nomes.add(x)` adds; `len(nomes)` counts.", "pt-BR": "Um `set` guarda cada valor uma vez só. `nomes.add(x)` adiciona; `len(nomes)` conta."},
+        {"en": "In those lines the name is the word after `Invalid user`: `linha.split(\"Invalid user \")[1].split()[0]`.", "pt-BR": "Nessas linhas o nome é a palavra depois de `Invalid user`: `linha.split(\"Invalid user \")[1].split()[0]`."}
+      ],
+      "answers": ["5"],
+      "solution": "nomes = set()\nfor linha in open(\"logs/linux_auth.log\"):\n    if \"Invalid user \" in linha:\n        nomes.add(linha.split(\"Invalid user \")[1].split()[0])\nprint(len(nomes))",
+      "explanation": {
+        "en": "Many different names from one address is a guessing attack (user enumeration or password spray). A set answers \"how many different?\", like `sort -u | wc -l` in bash.",
+        "pt-BR": "Muitos nomes diferentes vindos de um endereço é ataque de adivinhação (enumeração de usuários ou password spray). O set responde \"quantos diferentes?\", como o `sort -u | wc -l` no bash."
+      }
+    },
+    {
+      "id": "py-04",
+      "environments": ["python"],
+      "level": 3,
+      "topic": "python",
+      "files": ["logs/linux_auth.log"],
+      "roadmap": ["python", "soc"],
+      "title": {"en": "Python: find the attacker (Counter)", "pt-BR": "Python: encontre o atacante (Counter)"},
+      "question": {
+        "en": "Write Python in the editor and press Run. Lab files open by name, e.g. `open(\"logs/linux_auth.log\")`. Which IP address has the most `Failed password` lines? Answer with the address.",
+        "pt-BR": "Escreva Python no editor e aperte Executar. Os arquivos do lab abrem pelo nome, por exemplo `open(\"logs/linux_auth.log\")`. Qual endereço IP tem mais linhas de `Failed password`? Responda o endereço."
+      },
+      "hints": [
+        {"en": "In those lines the IP is the word after `from`. `from collections import Counter` counts things for you.", "pt-BR": "Nessas linhas o IP é a palavra depois de `from`. O `from collections import Counter` conta para você."},
+        {"en": "`ips = Counter()` / for each failed line: `ips[linha.split(\" from \")[1].split()[0]] += 1` / `print(ips.most_common(1)[0][0])`", "pt-BR": "`ips = Counter()` / para cada linha de falha: `ips[linha.split(\" from \")[1].split()[0]] += 1` / `print(ips.most_common(1)[0][0])`"}
+      ],
+      "answers": ["203.0.113.45"],
+      "solution": "from collections import Counter\nips = Counter()\nfor linha in open(\"logs/linux_auth.log\"):\n    if \"Failed password\" in linha:\n        ips[linha.split(\" from \")[1].split()[0]] += 1\nprint(ips.most_common(1)[0][0])",
+      "explanation": {
+        "en": "`most_common` is the top of the ranking, like `sort | uniq -c | sort -rn | head -1`. The next step of an analyst: is the IP external? Did it ever log in successfully (`Accepted`)?",
+        "pt-BR": "O `most_common` é o topo do ranking, como `sort | uniq -c | sort -rn | head -1`. O próximo passo do analista: o IP é externo? Ele chegou a entrar (`Accepted`)?"
+      }
+    },
+    {
+      "id": "py-05",
+      "environments": ["python"],
+      "level": 3,
+      "topic": "python",
+      "files": ["logs/sample_auth_logs.csv"],
+      "roadmap": ["python", "siem"],
+      "title": {"en": "Python: read a CSV", "pt-BR": "Python: ler um CSV"},
+      "question": {
+        "en": "Write Python in the editor and press Run. Lab files open by name, e.g. `open(\"logs/linux_auth.log\")`. In `logs/sample_auth_logs.csv`, how many rows have `event_type` LOGON and `result` FAILURE?",
+        "pt-BR": "Escreva Python no editor e aperte Executar. Os arquivos do lab abrem pelo nome, por exemplo `open(\"logs/linux_auth.log\")`. No `logs/sample_auth_logs.csv`, quantas linhas têm `event_type` LOGON e `result` FAILURE?"
+      },
+      "hints": [
+        {"en": "`import csv` and `csv.DictReader(open(...))` give each row as a dictionary: `linha[\"result\"]`.", "pt-BR": "`import csv` e `csv.DictReader(open(...))` dão cada linha como dicionário: `linha[\"result\"]`."},
+        {"en": "`sum(1 for r in csv.DictReader(open(\"logs/sample_auth_logs.csv\")) if r[\"event_type\"] == \"LOGON\" and r[\"result\"] == \"FAILURE\")`", "pt-BR": "`sum(1 for r in csv.DictReader(open(\"logs/sample_auth_logs.csv\")) if r[\"event_type\"] == \"LOGON\" and r[\"result\"] == \"FAILURE\")`"}
+      ],
+      "answers": ["165"],
+      "solution": "import csv\nlinhas = csv.DictReader(open(\"logs/sample_auth_logs.csv\"))\nprint(sum(1 for r in linhas if r[\"event_type\"] == \"LOGON\" and r[\"result\"] == \"FAILURE\"))",
+      "explanation": {
+        "en": "With DictReader you use the column names instead of positions, so the script does not break if a column moves. It is the same question as the SQL challenge with `WHERE ... AND ...`.",
+        "pt-BR": "Com o DictReader você usa o nome da coluna em vez da posição, então o script não quebra se uma coluna mudar de lugar. É a mesma pergunta do desafio de SQL com `WHERE ... AND ...`."
+      }
+    },
+    {
+      "id": "py-06",
+      "environments": ["python"],
+      "level": 4,
+      "topic": "python",
+      "files": ["logs/sysmon.json"],
+      "roadmap": ["python", "sysmon"],
+      "title": {"en": "Python: read JSON (Sysmon)", "pt-BR": "Python: ler JSON (Sysmon)"},
+      "question": {
+        "en": "Write Python in the editor and press Run. Lab files open by name, e.g. `open(\"logs/linux_auth.log\")`. `logs/sysmon.json` is a list of Sysmon events. Event ID 3 is a network connection. How many events have `EventID` 3?",
+        "pt-BR": "Escreva Python no editor e aperte Executar. Os arquivos do lab abrem pelo nome, por exemplo `open(\"logs/linux_auth.log\")`. O `logs/sysmon.json` é uma lista de eventos do Sysmon. O Event ID 3 é uma conexão de rede. Quantos eventos têm `EventID` 3?"
+      },
+      "hints": [
+        {"en": "`import json` and `json.load(open(...))` turn the file into a Python list of dictionaries.", "pt-BR": "`import json` e `json.load(open(...))` transformam o arquivo numa lista de dicionários."},
+        {"en": "`eventos = json.load(open(\"logs/sysmon.json\", encoding=\"utf-8-sig\"))` and count `e[\"EventID\"] == 3`.", "pt-BR": "`eventos = json.load(open(\"logs/sysmon.json\", encoding=\"utf-8-sig\"))` e conte `e[\"EventID\"] == 3`."}
+      ],
+      "answers": ["7"],
+      "solution": "import json\neventos = json.load(open(\"logs/sysmon.json\", encoding=\"utf-8-sig\"))\nprint(sum(1 for e in eventos if e[\"EventID\"] == 3))",
+      "explanation": {
+        "en": "JSON becomes lists and dictionaries, so the same for and if work on it. Two of those 7 connections go to the attacker (198.51.100.23 and .40), from `powershell.exe` and `rundll32.exe`.",
+        "pt-BR": "JSON vira listas e dicionários, então o mesmo for e if funcionam. Duas dessas 7 conexões vão para o atacante (198.51.100.23 e .40), a partir do `powershell.exe` e do `rundll32.exe`."
+      }
+    },
+    {
+      "id": "sql-01",
+      "environments": ["sql"],
+      "level": 1,
+      "topic": "sql",
+      "files": ["tables/Orders.csv"],
+      "roadmap": ["sql"],
+      "title": {"en": "SQL: count the coffees", "pt-BR": "SQL: conte os cafés"},
+      "question": {
+        "en": "Write SQL in the editor and press Run. The tables are listed above the editor. The café's `Orders` table has one row per order. How many orders of `Coffee` are there?",
+        "pt-BR": "Escreva SQL no editor e aperte Executar. As tabelas aparecem acima do editor. A tabela `Orders` do café tem uma linha por pedido. Quantos pedidos de `Coffee` existem?"
+      },
+      "hints": [
+        {"en": "`WHERE` filters the rows; `COUNT(*)` counts them.", "pt-BR": "O `WHERE` filtra as linhas; o `COUNT(*)` conta."},
+        {"en": "`SELECT COUNT(*) FROM Orders WHERE drink = 'Coffee';`", "pt-BR": "`SELECT COUNT(*) FROM Orders WHERE drink = 'Coffee';`"}
+      ],
+      "answers": ["7"],
+      "solution": "SELECT COUNT(*) FROM Orders WHERE drink = 'Coffee';",
+      "explanation": {
+        "en": "Text goes in single quotes ('Coffee') and must match exactly: 'coffee' with a small c finds nothing in most databases.",
+        "pt-BR": "Texto vai entre aspas simples ('Coffee') e precisa bater exatamente: 'coffee' com c minúsculo não acha nada na maioria dos bancos."
+      }
+    },
+    {
+      "id": "sql-02",
+      "environments": ["sql"],
+      "level": 1,
+      "topic": "sql",
+      "files": ["tables/Menu.csv"],
+      "roadmap": ["sql"],
+      "title": {"en": "SQL: the most expensive drink", "pt-BR": "SQL: a bebida mais cara"},
+      "question": {
+        "en": "Write SQL in the editor and press Run. The tables are listed above the editor. In the `Menu` table, which drink is the most expensive? Answer with its name.",
+        "pt-BR": "Escreva SQL no editor e aperte Executar. As tabelas aparecem acima do editor. Na tabela `Menu`, qual é a bebida mais cara? Responda o nome."
+      },
+      "hints": [
+        {"en": "`ORDER BY price DESC` puts the most expensive first.", "pt-BR": "`ORDER BY price DESC` coloca a mais cara primeiro."},
+        {"en": "`SELECT drink FROM Menu ORDER BY price DESC LIMIT 1;`", "pt-BR": "`SELECT drink FROM Menu ORDER BY price DESC LIMIT 1;`"}
+      ],
+      "answers": ["Hot Chocolate"],
+      "solution": "SELECT drink FROM Menu ORDER BY price DESC LIMIT 1;",
+      "explanation": {
+        "en": "`LIMIT 1` keeps only the first row. The order of the parts is always SELECT, FROM, WHERE, ORDER BY, LIMIT.",
+        "pt-BR": "O `LIMIT 1` deixa só a primeira linha. A ordem das partes é sempre SELECT, FROM, WHERE, ORDER BY, LIMIT."
+      }
+    },
+    {
+      "id": "sql-03",
+      "environments": ["sql"],
+      "level": 2,
+      "topic": "sql",
+      "files": ["tables/Orders.csv"],
+      "roadmap": ["sql"],
+      "title": {"en": "SQL: how much did the café make?", "pt-BR": "SQL: quanto o café faturou?"},
+      "question": {
+        "en": "Write SQL in the editor and press Run. The tables are listed above the editor. What is the total of `price` for all the orders in `Orders`? Answer with the number.",
+        "pt-BR": "Escreva SQL no editor e aperte Executar. As tabelas aparecem acima do editor. Qual é o total de `price` de todos os pedidos da `Orders`? Responda o número."
+      },
+      "hints": [
+        {"en": "`SUM(column)` adds up a column.", "pt-BR": "`SUM(coluna)` soma uma coluna."},
+        {"en": "`SELECT SUM(price) FROM Orders;`", "pt-BR": "`SELECT SUM(price) FROM Orders;`"}
+      ],
+      "answers": ["51", "51.0", "51.00"],
+      "solution": "SELECT SUM(price) FROM Orders;",
+      "explanation": {
+        "en": "SUM, COUNT, AVG, MIN and MAX are aggregate functions: they turn many rows into one number. In a SIEM it is the same idea: count events, add up bytes sent.",
+        "pt-BR": "SUM, COUNT, AVG, MIN e MAX são funções de agregação: transformam muitas linhas num número só. No SIEM é a mesma ideia: contar eventos, somar bytes enviados."
+      }
+    },
+    {
+      "id": "sql-04",
+      "environments": ["sql"],
+      "level": 2,
+      "topic": "sql",
+      "files": ["tables/Orders.csv"],
+      "roadmap": ["sql", "siem"],
+      "title": {"en": "SQL: the favourite drink (GROUP BY)", "pt-BR": "SQL: a bebida preferida (GROUP BY)"},
+      "question": {
+        "en": "Write SQL in the editor and press Run. The tables are listed above the editor. Which drink was ordered the most times? Answer with its name.",
+        "pt-BR": "Escreva SQL no editor e aperte Executar. As tabelas aparecem acima do editor. Qual bebida foi pedida mais vezes? Responda o nome."
+      },
+      "hints": [
+        {"en": "`GROUP BY drink` makes one group per drink; `COUNT(*)` counts each group.", "pt-BR": "`GROUP BY drink` faz um grupo por bebida; `COUNT(*)` conta cada grupo."},
+        {"en": "`SELECT drink, COUNT(*) AS total FROM Orders GROUP BY drink ORDER BY total DESC;`", "pt-BR": "`SELECT drink, COUNT(*) AS total FROM Orders GROUP BY drink ORDER BY total DESC;`"}
+      ],
+      "answers": ["Coffee"],
+      "solution": "SELECT drink FROM Orders GROUP BY drink ORDER BY COUNT(*) DESC LIMIT 1;",
+      "explanation": {
+        "en": "GROUP BY + COUNT + ORDER BY DESC is the ranking that analysts use all day: the user with the most failures, the IP with the most connections. In Splunk it is `stats count by drink | sort -count`.",
+        "pt-BR": "GROUP BY + COUNT + ORDER BY DESC é o ranking que o analista usa o dia todo: o usuário com mais falhas, o IP com mais conexões. No Splunk é `stats count by drink | sort -count`."
+      }
+    },
+    {
+      "id": "sql-05",
+      "environments": ["sql"],
+      "level": 3,
+      "topic": "sql",
+      "files": ["tables/auth_logs.csv"],
+      "roadmap": ["sql", "siem"],
+      "title": {"en": "SQL: failed logons", "pt-BR": "SQL: logins com falha"},
+      "question": {
+        "en": "Write SQL in the editor and press Run. The tables are listed above the editor. `auth_logs` is the lab's login dataset. How many rows have `event_type` = 'LOGON' and `result` = 'FAILURE'?",
+        "pt-BR": "Escreva SQL no editor e aperte Executar. As tabelas aparecem acima do editor. `auth_logs` é o dataset de logins do lab. Quantas linhas têm `event_type` = 'LOGON' e `result` = 'FAILURE'?"
+      },
+      "hints": [
+        {"en": "Join two conditions with `AND`.", "pt-BR": "Junte duas condições com `AND`."},
+        {"en": "`SELECT COUNT(*) FROM auth_logs WHERE event_type = 'LOGON' AND result = 'FAILURE';`", "pt-BR": "`SELECT COUNT(*) FROM auth_logs WHERE event_type = 'LOGON' AND result = 'FAILURE';`"}
+      ],
+      "answers": ["165"],
+      "solution": "SELECT COUNT(*) FROM auth_logs WHERE event_type = 'LOGON' AND result = 'FAILURE';",
+      "explanation": {
+        "en": "Look at the columns first: `SELECT * FROM auth_logs LIMIT 5;`. Knowing what each column holds is half of writing a good query.",
+        "pt-BR": "Olhe as colunas primeiro: `SELECT * FROM auth_logs LIMIT 5;`. Saber o que cada coluna guarda é metade de escrever uma boa consulta."
+      }
+    },
+    {
+      "id": "sql-06",
+      "environments": ["sql"],
+      "level": 3,
+      "topic": "sql",
+      "files": ["tables/auth_logs.csv"],
+      "roadmap": ["sql", "soc"],
+      "title": {"en": "SQL: the external IP with most failures", "pt-BR": "SQL: o IP externo com mais falhas"},
+      "question": {
+        "en": "Write SQL in the editor and press Run. The tables are listed above the editor. Among the failures (`result` = 'FAILURE') from outside the company (`source_ip` that does not start with `10.`), which address has the most? Answer with the IP.",
+        "pt-BR": "Escreva SQL no editor e aperte Executar. As tabelas aparecem acima do editor. Entre as falhas (`result` = 'FAILURE') vindas de fora da empresa (`source_ip` que não começa com `10.`), qual endereço tem mais? Responda o IP."
+      },
+      "hints": [
+        {"en": "`source_ip NOT LIKE '10.%'` drops the internal addresses (% means \"anything\").", "pt-BR": "`source_ip NOT LIKE '10.%'` tira os endereços internos (% quer dizer \"qualquer coisa\")."},
+        {"en": "`SELECT source_ip, COUNT(*) AS total FROM auth_logs WHERE result = 'FAILURE' AND source_ip NOT LIKE '10.%' GROUP BY source_ip ORDER BY total DESC;`", "pt-BR": "`SELECT source_ip, COUNT(*) AS total FROM auth_logs WHERE result = 'FAILURE' AND source_ip NOT LIKE '10.%' GROUP BY source_ip ORDER BY total DESC;`"}
+      ],
+      "answers": ["203.0.113.45"],
+      "solution": "SELECT source_ip FROM auth_logs WHERE result = 'FAILURE' AND source_ip NOT LIKE '10.%' GROUP BY source_ip ORDER BY COUNT(*) DESC LIMIT 1;",
+      "explanation": {
+        "en": "LIKE with % matches part of a text. The same question was a bash challenge (`grep`, `awk`, `sort | uniq -c`): in SQL it is one sentence.",
+        "pt-BR": "O LIKE com % compara parte de um texto. A mesma pergunta foi um desafio de bash (`grep`, `awk`, `sort | uniq -c`): em SQL é uma frase só."
+      }
+    },
+    {
+      "id": "sql-07",
+      "environments": ["sql"],
+      "level": 4,
+      "topic": "sql",
+      "files": ["tables/auth_logs.csv"],
+      "roadmap": ["sql", "ir"],
+      "title": {"en": "SQL: did the attacker get in?", "pt-BR": "SQL: o atacante entrou?"},
+      "question": {
+        "en": "Write SQL in the editor and press Run. The tables are listed above the editor. The address `203.0.113.88` failed many times. Did it ever succeed (`result` = 'SUCCESS')? With which `username`?",
+        "pt-BR": "Escreva SQL no editor e aperte Executar. As tabelas aparecem acima do editor. O endereço `203.0.113.88` falhou muitas vezes. Ele chegou a conseguir (`result` = 'SUCCESS')? Com qual `username`?"
+      },
+      "hints": [
+        {"en": "Filter by the IP and by the result.", "pt-BR": "Filtre pelo IP e pelo resultado."},
+        {"en": "`SELECT username, timestamp FROM auth_logs WHERE source_ip = '203.0.113.88' AND result = 'SUCCESS';`", "pt-BR": "`SELECT username, timestamp FROM auth_logs WHERE source_ip = '203.0.113.88' AND result = 'SUCCESS';`"}
+      ],
+      "answers": ["l.taylor"],
+      "solution": "SELECT username FROM auth_logs WHERE source_ip = '203.0.113.88' AND result = 'SUCCESS';",
+      "explanation": {
+        "en": "Many failures and then a success from the same address: the password spray worked on `l.taylor`. That is the start of the LON-WS-006 story you saw in Sysmon and in the network commands. Next steps: reset the password, end the sessions, check MFA.",
+        "pt-BR": "Muitas falhas e depois um sucesso do mesmo endereço: o password spray funcionou na `l.taylor`. É o começo da história do LON-WS-006 que você viu no Sysmon e nos comandos de rede. Próximos passos: trocar a senha, encerrar as sessões, verificar o MFA."
+      }
+    },
+    {
+      "id": "sql-08",
+      "environments": ["sql"],
+      "level": 4,
+      "topic": "sql",
+      "files": ["tables/proxy.csv"],
+      "roadmap": ["sql", "ir"],
+      "title": {"en": "SQL: how much was stolen?", "pt-BR": "SQL: quanto foi roubado?"},
+      "question": {
+        "en": "Write SQL in the editor and press Run. The tables are listed above the editor. The `proxy` table is the web proxy log. How many bytes were sent (`bytes_out`) in total to the host `files.example.org`? Answer with the number.",
+        "pt-BR": "Escreva SQL no editor e aperte Executar. As tabelas aparecem acima do editor. A tabela `proxy` é o log do proxy web. Quantos bytes foram enviados (`bytes_out`) no total para o host `files.example.org`? Responda o número."
+      },
+      "hints": [
+        {"en": "`SUM(bytes_out)` with a `WHERE host = ...`.", "pt-BR": "`SUM(bytes_out)` com um `WHERE host = ...`."},
+        {"en": "`SELECT SUM(bytes_out) FROM proxy WHERE host = 'files.example.org';`", "pt-BR": "`SELECT SUM(bytes_out) FROM proxy WHERE host = 'files.example.org';`"}
+      ],
+      "answers": ["48234496"],
+      "solution": "SELECT SUM(bytes_out) FROM proxy WHERE host = 'files.example.org';",
+      "explanation": {
+        "en": "About 46 MB went out in one POST: data exfiltration (MITRE T1567). bytes_out is what left the company; a big number to a site nobody knows is one of the strongest signs in a proxy log.",
+        "pt-BR": "Uns 46 MB saíram num único POST: exfiltração de dados (MITRE T1567). O bytes_out é o que saiu da empresa; um número grande para um site que ninguém conhece é um dos sinais mais fortes num log de proxy."
       }
     }
   ]

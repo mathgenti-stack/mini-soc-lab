@@ -20,6 +20,8 @@
         /* colunas: duas por linha em vez de uma embaixo da outra */
         [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: 0.6rem !important; }
         [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { min-width: calc(50% - 0.6rem) !important; flex: 1 1 calc(50% - 0.6rem) !important; }
+        /* Terminal: o desafio em cima e o terminal (ou editor) embaixo, cada um na largura toda */
+        .st-key-terminal_columns [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { min-width: 100% !important; flex: 1 1 100% !important; }
         /* abas: rolagem lateral com área de toque maior */
         [data-baseweb="tab-list"] { gap: 0.2rem !important; }
         [data-baseweb="tab"] { padding: 0.7rem 0.6rem !important; min-height: 44px; }
@@ -44,6 +46,8 @@
         "config/detection_rules.json",
         "data/sample_auth_logs.csv",
         "data/sample_auth_logs_ground_truth.csv",
+        "data/sql/menu.csv",
+        "data/sql/orders.csv",
         "data/enrichment/geoip.csv",
         "data/enrichment/threat_intel.csv",
         "data/examples/entra_signins.json",
@@ -60,6 +64,7 @@
         "soc_lab/__init__.py",
         "soc_lab/case_store.py",
         "soc_lab/challenges.py",
+        "soc_lab/code_lab.py",
         "soc_lab/cli.py",
         "soc_lab/config.py",
         "soc_lab/correlation.py",
@@ -101,7 +106,7 @@
       const user = conta ? await conta.pullLabBeforeMount() : null;
       mount(
         {
-          requirements: ["pandas"],
+          requirements: ["pandas", "sqlite3"],  // sqlite3: a separate package in Pyodide, for the SQL practice
           entrypoint: "streamlit_app.py",
           files: Object.fromEntries(paths.map((p) => [p, { url: "./" + p }])),
           streamlitConfig: { "client.toolbarMode": "viewer", "theme.primaryColor": "#0f766e" },

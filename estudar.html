@@ -2117,7 +2117,7 @@ const TOP=[
 S.tdone=S.tdone||{};
 /* SOC Lab, no mesmo site: os exercícios de cada tópico vêm de data/terminal/challenges.json, e o progresso
    vem dos arquivos que o lab guarda no navegador (IndexedDB "/mnt", pasta /mnt/soclab). Só leitura. */
-const LABENV={linux:"Linux (bash)",powershell:"PowerShell",cmd:"CMD (Windows)"};
+const LABENV={linux:"Linux (bash)",powershell:"PowerShell",cmd:"CMD (Windows)",python:"Python",sql:"SQL"};
 const LABTXT="Praticar no SOC Lab: resolver os desafios da aba Praticar";
 let LAB={},LABDONE={};
 function labCount(t){const L=LAB[t.id]||[];return [L.filter(x=>LABDONE[x[0]]).length,L.length]}

@@ -163,8 +163,34 @@ CMD_EXPECTED = {
     "cmd-15": lambda: str(4 * (network.DNS["lon-prn-01.example.local"] not in network.PING)),
     "cmd-16": lambda: _ipconfig_value("Physical Address"),
 }
-ALL_EXPECTED = {**EXPECTED, **POWERSHELL_EXPECTED, **CMD_EXPECTED}
-BY_ENVIRONMENT = {"linux": EXPECTED, "powershell": POWERSHELL_EXPECTED, "cmd": CMD_EXPECTED}
+def _menu_and_orders():
+    with open(ROOT / "data" / "sql" / "menu.csv", encoding="utf-8", newline="") as handle:
+        menu = list(csv.DictReader(handle))
+    with open(ROOT / "data" / "sql" / "orders.csv", encoding="utf-8", newline="") as handle:
+        return menu, list(csv.DictReader(handle))
+
+
+PYTHON_EXPECTED = {
+    "py-01": lambda: str(len(_lines(AUTH))),
+    "py-02": EXPECTED["linux-03"],
+    "py-03": EXPECTED["linux-05"],
+    "py-04": EXPECTED["linux-04"],
+    "py-05": EXPECTED["linux-08"],
+    "py-06": lambda: str(sum(e["EventID"] == 3 for e in _sysmon())),
+}
+SQL_EXPECTED = {
+    "sql-01": lambda: str(sum(o["drink"] == "Coffee" for o in _menu_and_orders()[1])),
+    "sql-02": lambda: max(_menu_and_orders()[0], key=lambda m: float(m["price"]))["drink"],
+    "sql-03": lambda: f'{sum(float(o["price"]) for o in _menu_and_orders()[1]):g}',
+    "sql-04": lambda: Counter(o["drink"] for o in _menu_and_orders()[1]).most_common(1)[0][0],
+    "sql-05": EXPECTED["linux-08"],
+    "sql-06": EXPECTED["linux-09"],
+    "sql-07": EXPECTED["linux-11"],
+    "sql-08": lambda: str(sum(int(r["bytes_out"]) for r in _proxy_rows() if r["host"] == "files.example.org")),
+}
+ALL_EXPECTED = {**EXPECTED, **POWERSHELL_EXPECTED, **CMD_EXPECTED, **PYTHON_EXPECTED, **SQL_EXPECTED}
+BY_ENVIRONMENT = {"linux": EXPECTED, "powershell": POWERSHELL_EXPECTED, "cmd": CMD_EXPECTED,
+                  "python": PYTHON_EXPECTED, "sql": SQL_EXPECTED}
 
 
 # ---------------------------------------------------------------------------
@@ -197,7 +223,8 @@ def test_solutions_only_use_files_of_the_challenge(challenge_set):
     for challenge in challenge_set.challenges:
         used = {u.replace("\\", "/") for u in re.findall(r"logs[/\\][\w.]+", challenge.solution)}
         assert used <= set(challenge.files), challenge.id
-        assert used or challenge.topic in ("basics", "network"), challenge.id  # a first look, or live network commands
+        # no file: a first look at the folder, live network commands, or SQL (it names tables, not files)
+        assert used or challenge.topic in ("basics", "network", "sql"), challenge.id
 
 
 def test_answer_checking_is_forgiving_about_form_only(challenge_set):
@@ -453,6 +480,31 @@ def test_cmd_has_no_docker_mode(app):
     assert not app.exception
     assert not [s for s in app.segmented_control if s.key == "terminal_mode"]
     assert any(c.value == t("ui.terminal.cmd_note") for c in app.caption)
+
+
+def test_python_editor_in_the_tab(app, tmp_path):
+    app.run()
+    app.segmented_control(key="terminal_env").set_value("python").run()
+    assert not app.exception and not [s for s in app.segmented_control if s.key == "terminal_mode"]
+    app.text_area(key="code_python").set_value('print("ok", 40 + 2)').run()
+    app.button(key="code_run_python").click().run()
+    assert not app.exception and any(c.value.strip() == "ok 42" for c in app.code)
+    assert app.selectbox(key="terminal_challenge_python").index == 0  # py-01 opens first
+    app.text_input(key="terminal_answer_py-01").set_value("45")
+    app.button(key="FormSubmitter:terminal_form_py-01-" + t("ui.terminal.check")).click().run()
+    assert any(s.value == t("ui.terminal.correct") for s in app.success)
+    assert "py-01" in challenges.load_progress(challenges.progress_path(tmp_path, "python"))["solved"]
+
+
+def test_sql_editor_in_the_tab(app):
+    # a test of its own: after a challenge is solved its ✅ label no longer matches what AppTest stored
+    app.run()
+    app.segmented_control(key="terminal_env").set_value("sql").run()
+    app.text_area(key="code_sql").set_value("SELECT drink, price FROM Menu ORDER BY price DESC, drink LIMIT 2;").run()
+    app.button(key="code_run_sql").click().run()
+    assert not app.exception
+    table = next(d.value for d in app.dataframe if list(d.value.columns) == ["drink", "price"])  # other tabs have tables too
+    assert list(table["drink"]) == ["Hot Chocolate", "Cappuccino"]
 
 
 def test_powershell_challenges_in_the_tab(app, tmp_path):

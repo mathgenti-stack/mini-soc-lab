@@ -20,7 +20,7 @@ from soc_lab.detection import run_detection
 from soc_lab.enrichment import display_rows, load_enrichment
 from soc_lab.detection.export import CODE_LANGUAGES, FIELD_MAPPING, FORMAT_NAMES, FORMATS, export_rules, export_zip
 from soc_lab.filters import filter_alerts, filter_events
-from soc_lab import challenges, scoring, sim, terminal, training
+from soc_lab import challenges, code_lab, scoring, sim, terminal, training
 from soc_lab.i18n import DEFAULT_LANGUAGE, LANGUAGES, t, tr
 from soc_lab.log_generator import GeneratorSettings, generate_csv_text, generate_events
 from soc_lab.log_loader import LogFileError, load_events, rejection_reason_msg
@@ -40,7 +40,12 @@ EXAMPLES_DIR = Path(__file__).parent / "data" / "examples"
 EXAMPLE_FILES = ["linux_auth.log", "windows_security.xml", "windows_security.evtx", "entra_signins.json"]
 EXAMPLE_YEAR = 2026  # the classic syslog lines in linux_auth.log have no year
 TAB_IDS = ["overview", "alerts", "cases", "events", "investigation", "quality", "export", "terminal", "about"]
-TERMINAL_CODE_LANGUAGE = {"linux": "bash", "powershell": "powershell", "cmd": "batch"}  # st.code highlighting
+TERMINAL_CODE_LANGUAGE = {"linux": "bash", "powershell": "powershell", "cmd": "batch", "python": "python", "sql": "sql"}  # st.code highlighting
+CODE_ENVIRONMENTS = ("python", "sql")  # an editor and a Run button instead of a terminal
+CODE_STARTERS = {  # what the editor shows first
+    "python": "# Exemplo: conte as linhas de um log\nlinhas = open(\"logs/linux_auth.log\").readlines()\nprint(len(linhas))\n",
+    "sql": "SELECT * FROM Orders;\n",
+}
 SIM_HISTORY_LIMIT = 150  # commands kept on the simulated terminal's screen
 SIM_STYLE = ("background:#0f1419;color:#d8dee4;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;"
              "font-size:13px;line-height:1.45;padding:10px 12px;margin:0;border-radius:6px;white-space:pre;"
@@ -964,6 +969,34 @@ def render_simulated_terminal(challenge_set, environment: str) -> None:
         st.rerun()
 
 
+def render_code_lab(challenge_set, environment: str) -> None:
+    """Python or SQL: an editor, a Run button and the result (soc_lab/code_lab.py runs the code)."""
+    files = challenge_set.files(environment)
+    st.caption(T(f"ui.code.caption.{environment}"))
+    if environment == "sql":
+        with st.expander(T("ui.code.tables"), icon=":material/table:", expanded=True):
+            st.markdown("\n".join(f"- **{name}**: {', '.join(columns)}" for name, columns in code_lab.tables(files).items()))
+    code = st.text_area(T("ui.code.editor"), value=CODE_STARTERS[environment], height=220, key=f"code_{environment}")
+    if st.button(T("ui.code.run"), type="primary", icon=":material/play_arrow:", key=f"code_run_{environment}"):
+        runner = code_lab.run_python if environment == "python" else code_lab.run_sql
+        st.session_state[f"code_result_{environment}"] = runner(code, files)
+    result = st.session_state.get(f"code_result_{environment}")
+    if result is None:
+        return
+    if environment == "python":
+        if result.output:
+            st.code(result.output, language=None)
+        elif not result.error:
+            st.caption(T("ui.code.no_output"))
+    elif result.columns:
+        st.dataframe(pd.DataFrame(result.rows, columns=result.columns), hide_index=True)
+        st.caption(T("ui.code.rows", count=len(result.rows)) + (" " + T("ui.code.truncated") if result.truncated else ""))
+    elif result.message:
+        st.info(result.message)
+    if result.error:
+        st.error(result.error)
+
+
 def render_challenges(challenge_set, environment: str) -> None:
     items = challenge_set.for_environment(environment)
     progress_file = challenges.progress_path(ANSWERS_DIR, environment)
@@ -983,7 +1016,11 @@ def render_challenges(challenge_set, environment: str) -> None:
                           key=f"terminal_challenge_{environment}")
     challenge = challenge_set.get(chosen)
     st.markdown(f"#### {challenge.text('title', lang)}")
-    shown = [name.replace("/", "\\") if environment == "cmd" else f"~/{name}" for name in challenge.files]
+    if environment == "sql":
+        shown = [code_lab.table_name(name) for name in challenge.files]
+    else:
+        shown = [name.replace("/", "\\") if environment == "cmd" else name if environment == "python" else f"~/{name}"
+                 for name in challenge.files]
     st.caption(T("ui.terminal.meta", level=challenge.level, topic=T(f"ui.terminal.topic.{challenge.topic}"),
                  files=", ".join(f"`{name}`" for name in shown)))
     st.markdown(challenge.text("question", lang))
@@ -1042,7 +1079,8 @@ with tab_terminal:
                                             required=True, key="terminal_env")
         # The real terminal needs Docker on this computer: not in the browser build, and there is no real CMD.
         can_use_docker = not terminal.IS_BROWSER and terminal_env in terminal.DOCKER_ENVIRONMENTS
-        col_tasks, col_shell = st.columns([2, 3], gap="large")
+        # keyed so the phone CSS in index.html can stack the two columns (challenge on top, terminal below)
+        col_tasks, col_shell = st.container(key="terminal_columns").columns([2, 3], gap="large")
         with col_tasks:
             render_challenges(terminal_set, terminal_env)
         with col_shell:
@@ -1053,7 +1091,9 @@ with tab_terminal:
                                             required=True, key="terminal_mode")
             elif terminal_env == "cmd":
                 st.caption(T("ui.terminal.cmd_note"))
-            if mode == "docker":
+            if terminal_env in CODE_ENVIRONMENTS:
+                render_code_lab(terminal_set, terminal_env)
+            elif mode == "docker":
                 # Asking Docker takes a moment, so it only happens while this tab is open.
                 if st.session_state.get("active_tab") == "terminal":
                     render_terminal_panel(terminal_set, terminal_env)

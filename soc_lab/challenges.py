@@ -21,7 +21,7 @@ from .config import PROJECT_ROOT
 from .i18n import DEFAULT_LANGUAGE, LANGUAGES
 
 CHALLENGES_PATH = PROJECT_ROOT / "data" / "terminal" / "challenges.json"
-ENVIRONMENTS = ("linux", "powershell", "cmd")
+ENVIRONMENTS = ("linux", "powershell", "cmd", "python", "sql")  # python and sql: an editor, see code_lab.py
 TEXT_FIELDS = ("title", "question", "explanation")
 COURSE_URL = "https://mini-soc-lab.matheusrossi1998.workers.dev/estudar.html"  # the study pages on the site
 ROADMAP_TOPIC_ID = re.compile(r"^[a-z0-9-]+$")  # a plain #name: the only fragment the roadmap page receives

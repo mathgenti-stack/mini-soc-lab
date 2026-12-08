@@ -1,0 +1,19 @@
+id,drink,price,time
+1,Coffee,2.50,08:02
+2,Latte,3.50,08:05
+3,Coffee,2.50,08:11
+4,Tea,2.00,08:15
+5,Espresso,2.00,08:21
+6,Coffee,2.50,08:30
+7,Cappuccino,3.50,08:42
+8,Coffee,2.50,08:55
+9,Hot Chocolate,4.00,09:10
+10,Latte,3.50,09:18
+11,Coffee,2.50,09:26
+12,Tea,2.00,09:40
+13,Latte,3.50,10:03
+14,Espresso,2.00,10:15
+15,Coffee,2.50,10:32
+16,Hot Chocolate,4.00,11:05
+17,Cappuccino,3.50,11:20
+18,Coffee,2.50,11:48
