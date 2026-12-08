@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 
 from . import awk as awk_module
 from . import jq as jq_module
+from . import network
 from .core import HOME, HOST, LOGS, USER, Result, Shell, ShellError, Unsupported
 from .regex import compile_posix
 
@@ -38,6 +39,10 @@ DESCRIPTIONS = {
     "type": "what a command is", "help": "this list", "man": "short help for a command",
     "column": "align columns (-t)", "xargs": "build commands from input (echo only)", "basename": "file name of a path",
     "dirname": "folder of a path", "true": "do nothing, successfully", "false": "do nothing, unsuccessfully",
+    "ip": "addresses, routes and neighbours (ip addr, ip route, ip neigh)", "ping": "test if an address answers (-c 4)",
+    "ss": "network connections (ss -tnp)", "netstat": "network connections (old name of ss)",
+    "nslookup": "ask DNS for a name", "host": "ask DNS for a name or address", "dig": "ask DNS (dig +short NAME)",
+    "traceroute": "routers on the way to an address",
 }
 
 
@@ -475,7 +480,7 @@ class BashShell(Shell):
         handler = getattr(self, "cmd_" + name.replace("-", "_"), None) if re.fullmatch(r"[a-z][a-z0-9_-]*", name) else None
         if handler is None:
             if name in ("vim", "vi", "nano", "emacs", "top", "htop", "watch", "ssh", "nc", "curl", "wget", "python3",
-                        "python", "pwsh", "powershell", "apt", "apt-get", "docker", "ping", "find", "zcat", "gzip"):
+                        "python", "pwsh", "powershell", "apt", "apt-get", "docker", "find", "zcat", "gzip"):
                 hint = {"pwsh": " To use PowerShell, choose it in the Shell selector above the terminal.",
                         "powershell": " To use PowerShell, choose it in the Shell selector above the terminal.",
                         "find": " Try: ls -R, or grep -r PATTERN logs"}.get(name, "")
@@ -1237,6 +1242,39 @@ class BashShell(Shell):
 
     def cmd_id(self, cmd: Cmd):
         return "uid=1000(analyst) gid=1000(analyst) groups=1000(analyst)\n", 0
+
+    def network(self, cmd: Cmd):
+        return network.linux(cmd.args[0], cmd.args[1:]), 0
+
+    def cmd_ip(self, cmd: Cmd):
+        return self.network(cmd)
+
+    def cmd_ping(self, cmd: Cmd):
+        return self.network(cmd)
+
+    def cmd_ss(self, cmd: Cmd):
+        return self.network(cmd)
+
+    def cmd_netstat(self, cmd: Cmd):
+        return self.network(cmd)
+
+    def cmd_nslookup(self, cmd: Cmd):
+        return self.network(cmd)
+
+    def cmd_host(self, cmd: Cmd):
+        return self.network(cmd)
+
+    def cmd_dig(self, cmd: Cmd):
+        return self.network(cmd)
+
+    def cmd_traceroute(self, cmd: Cmd):
+        return self.network(cmd)
+
+    def cmd_ifconfig(self, cmd: Cmd):
+        return self.network(cmd)
+
+    def cmd_arp(self, cmd: Cmd):
+        return self.network(cmd)
 
     def cmd_hostname(self, cmd: Cmd):
         return HOST + "\n", 0

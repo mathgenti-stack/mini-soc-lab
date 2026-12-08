@@ -201,12 +201,16 @@ def test_example_conversion_counts():
 
 
 def test_example_files_are_fictional():
-    allowed = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")]
+    allowed = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24",
+                                                 # no real hosts: "any" (0.0.0.0), multicast and masks/broadcast,
+                                                 # as in the saved netstat and arp -a outputs
+                                                 "0.0.0.0/8", "224.0.0.0/4", "240.0.0.0/4")]
     for path in EXAMPLES.iterdir():
         data = path.read_bytes()
         text = "".join(read_evtx(data).records) if path.suffix == ".evtx" else data.decode("utf-8")
         addresses = {ipaddress.ip_address(ip) for ip in re.findall(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text)}
-        assert addresses and all(any(ip in net for net in allowed) for ip in addresses), path.name
+        assert addresses or path.name == "ws006_tasklist.txt", path.name  # a process list has no addresses
+        assert all(any(ip in net for net in allowed) for ip in addresses), path.name
         domains = set(re.findall(r"\w@([\w.-]+)", text)) | set(re.findall(r"\.(example\.\w+)", text))
         # RFC 2606 names only: the company is example.com / example.local; attackers use example.net / example.org
         assert domains <= {"example.com", "example.local", "example.net", "example.org"}, (path.name, domains)

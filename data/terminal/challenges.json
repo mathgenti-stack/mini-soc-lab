@@ -10,7 +10,7 @@
       "segso": {"en": "Operating system security (SSH, passwords)", "pt-BR": "Segurança do SO (SSH, senhas)"},
       "ms": {"en": "Microsoft administration (Event IDs, lockouts, Entra ID)", "pt-BR": "Administração Microsoft (Event IDs, bloqueios, Entra ID)"},
       "soc": {"en": "SOC in practice", "pt-BR": "SOC na Prática"},
-      "redes": {"en": "Networking (IP addresses)", "pt-BR": "Redes (endereços IP)"},
+      "redes": {"en": "Networking (IP, ARP, DNS, ports)", "pt-BR": "Redes (IP, ARP, DNS, portas)"},
       "cloud": {"en": "Cloud", "pt-BR": "Cloud"},
       "powershell": {"en": "PowerShell for analysis", "pt-BR": "PowerShell para Análise"},
       "logs": {"en": "Logs and events (Windows Event IDs, auth.log)", "pt-BR": "Logs e Eventos (Event IDs, auth.log)"},
@@ -30,7 +30,11 @@
         "logs/entra_signins.json": "data/examples/entra_signins.json",
         "logs/sample_auth_logs.csv": "data/sample_auth_logs.csv",
         "logs/sysmon.json": "data/examples/sysmon.json",
-        "logs/proxy.csv": "data/examples/proxy.csv"
+        "logs/proxy.csv": "data/examples/proxy.csv",
+        "logs/ws006_ipconfig_all.txt": "data/examples/ws006_ipconfig_all.txt",
+        "logs/ws006_arp.txt": "data/examples/ws006_arp.txt",
+        "logs/ws006_netstat.txt": "data/examples/ws006_netstat.txt",
+        "logs/ws006_tasklist.txt": "data/examples/ws006_tasklist.txt"
       }
     },
     "powershell": {
@@ -42,7 +46,11 @@
         "logs/entra_signins.json": "data/examples/entra_signins.json",
         "logs/sample_auth_logs.csv": "data/sample_auth_logs.csv",
         "logs/sysmon.json": "data/examples/sysmon.json",
-        "logs/proxy.csv": "data/examples/proxy.csv"
+        "logs/proxy.csv": "data/examples/proxy.csv",
+        "logs/ws006_ipconfig_all.txt": "data/examples/ws006_ipconfig_all.txt",
+        "logs/ws006_arp.txt": "data/examples/ws006_arp.txt",
+        "logs/ws006_netstat.txt": "data/examples/ws006_netstat.txt",
+        "logs/ws006_tasklist.txt": "data/examples/ws006_tasklist.txt"
       }
     },
     "cmd": {
@@ -54,7 +62,11 @@
         "logs/entra_signins.json": "data/examples/entra_signins.json",
         "logs/sample_auth_logs.csv": "data/sample_auth_logs.csv",
         "logs/sysmon.json": "data/examples/sysmon.json",
-        "logs/proxy.csv": "data/examples/proxy.csv"
+        "logs/proxy.csv": "data/examples/proxy.csv",
+        "logs/ws006_ipconfig_all.txt": "data/examples/ws006_ipconfig_all.txt",
+        "logs/ws006_arp.txt": "data/examples/ws006_arp.txt",
+        "logs/ws006_netstat.txt": "data/examples/ws006_netstat.txt",
+        "logs/ws006_tasklist.txt": "data/examples/ws006_tasklist.txt"
       }
     }
   },
@@ -534,7 +546,7 @@
         {"en": "Put the command in parentheses and read its `.Count` property.", "pt-BR": "Coloque o comando entre parênteses e leia a propriedade `.Count`."},
         {"en": "`Measure-Object` also counts any list: `Get-ChildItem logs | Measure-Object`.", "pt-BR": "O `Measure-Object` também conta qualquer lista: `Get-ChildItem logs | Measure-Object`."}
       ],
-      "answers": ["7"],
+      "answers": ["11"],
       "solution": "(Get-ChildItem logs).Count",
       "explanation": {
         "en": "`(...)` runs the command first and gives you the result as a list of objects; `.Count` is how many there are. The same pattern counts anything: users, events, failed logons. This is the big difference from bash: there you count lines of text (`wc -l`), here you count objects.",
@@ -971,7 +983,7 @@
         {"en": "The summary at the end of `dir` says how many *File(s)* there are.", "pt-BR": "O resumo no fim do `dir` diz quantos *File(s)* existem."},
         {"en": "To get only the number: `dir /b logs` lists bare names, one per line, and `find /c /v \"\"` counts lines.", "pt-BR": "Para ter só o número: `dir /b logs` lista só os nomes, um por linha, e `find /c /v \"\"` conta as linhas."}
       ],
-      "answers": ["7"],
+      "answers": ["11"],
       "solution": "dir /b logs | find /c /v \"\"",
       "explanation": {
         "en": "`find /c /v \"\"` is the CMD version of `wc -l`: `/v` keeps lines that do NOT contain the text, and since an empty text matches no line, every line is kept and counted. You will see this trick in many Windows scripts.",
@@ -1229,6 +1241,190 @@
       "explanation": {
         "en": "`whoami /all`, `net group \"domain admins\" /domain` and `nltest /dclist`: who am I, who are the admins and where are the domain controllers. That is discovery (MITRE T1033, T1069, T1482), the step before moving to other machines. Normal users almost never run these, so they make good detection rules.",
         "pt-BR": "`whoami /all`, `net group \"domain admins\" /domain` e `nltest /dclist`: quem sou eu, quem são os administradores e onde ficam os controladores de domínio. Isso é reconhecimento (MITRE T1033, T1069, T1482), o passo antes de pular para outras máquinas. Usuário comum quase nunca roda esses comandos, por isso viram boas regras de detecção."
+      }
+    },
+    {
+      "id": "linux-21",
+      "environments": ["linux"],
+      "level": 4,
+      "topic": "network",
+      "files": ["logs/ws006_netstat.txt"],
+      "roadmap": ["redes", "sysmon", "ir"],
+      "title": {"en": "Network: who is talking to the attacker?", "pt-BR": "Rede: quem está falando com o atacante?"},
+      "question": {
+        "en": "`LON-WS-006` is the computer infected in the Sysmon story (user `l.taylor`, address `10.10.1.16`). During the investigation the team saved the output of its network commands in `logs/ws006_*.txt`. `198.51.100.40` is `files.example.org`, where the attacker sent the stolen files. In `logs/ws006_netstat.txt` (the output of `netstat -ano`), which PID has an ESTABLISHED connection to `198.51.100.40`? Answer with the number only.",
+        "pt-BR": "`LON-WS-006` é o computador infectado da história do Sysmon (usuária `l.taylor`, endereço `10.10.1.16`). Na investigação, a equipe salvou a saída dos comandos de rede dele em `logs/ws006_*.txt`. `198.51.100.40` é o `files.example.org`, para onde o atacante mandou os arquivos roubados. Em `logs/ws006_netstat.txt` (a saída do `netstat -ano`), qual PID tem uma conexão ESTABLISHED com `198.51.100.40`? Responda só o número."
+      },
+      "hints": [
+        {"en": "The columns are Proto, Local Address, Foreign Address, State and PID. `grep` finds the line.", "pt-BR": "As colunas são Proto, Local Address, Foreign Address, State e PID. O `grep` acha a linha."},
+        {"en": "`grep 198.51.100.40 logs/ws006_netstat.txt` and then `awk '{print $5}'` takes the 5th column.", "pt-BR": "`grep 198.51.100.40 logs/ws006_netstat.txt` e depois `awk '{print $5}'` pega a 5ª coluna."}
+      ],
+      "answers": ["7912"],
+      "solution": "grep 198.51.100.40 logs/ws006_netstat.txt | awk '{print $5}'",
+      "explanation": {
+        "en": "PID 7912 is `rundll32.exe`, the process the malware ran in (Sysmon showed it too). netstat shows the connection; the PID links it to a program. With `tasklist` (or `logs/ws006_tasklist.txt`) you get the name. Next steps in a real case: isolate the computer and block the address.",
+        "pt-BR": "O PID 7912 é o `rundll32.exe`, o processo em que o malware rodou (o Sysmon também mostrou). O netstat mostra a conexão; o PID liga a conexão a um programa. Com o `tasklist` (ou `logs/ws006_tasklist.txt`) você descobre o nome. Num caso real, o próximo passo é isolar o computador e bloquear o endereço."
+      }
+    },
+    {
+      "id": "linux-22",
+      "environments": ["linux"],
+      "level": 4,
+      "topic": "network",
+      "files": ["logs/ws006_arp.txt"],
+      "roadmap": ["redes", "ir"],
+      "title": {"en": "Network: two addresses, one MAC", "pt-BR": "Rede: dois endereços, um MAC"},
+      "question": {
+        "en": "`LON-WS-006` is the computer infected in the Sysmon story (user `l.taylor`, address `10.10.1.16`). During the investigation the team saved the output of its network commands in `logs/ws006_*.txt`. `logs/ws006_arp.txt` is its ARP cache (`arp -a`). The gateway `10.10.1.1` has the MAC `00-1a-2b-3c-4d-01`. Which other IP address uses the same MAC? Answer with the address.",
+        "pt-BR": "`LON-WS-006` é o computador infectado da história do Sysmon (usuária `l.taylor`, endereço `10.10.1.16`). Na investigação, a equipe salvou a saída dos comandos de rede dele em `logs/ws006_*.txt`. `logs/ws006_arp.txt` é o cache ARP dele (`arp -a`). O gateway `10.10.1.1` tem o MAC `00-1a-2b-3c-4d-01`. Qual outro IP usa o mesmo MAC? Responda o endereço."
+      },
+      "hints": [
+        {"en": "Search the file for the gateway's MAC: two lines will have it.", "pt-BR": "Procure o MAC do gateway no arquivo: duas linhas vão ter."},
+        {"en": "`grep 00-1a-2b-3c-4d-01 logs/ws006_arp.txt`", "pt-BR": "`grep 00-1a-2b-3c-4d-01 logs/ws006_arp.txt`"}
+      ],
+      "answers": ["10.10.1.77"],
+      "solution": "awk '$2==\"00-1a-2b-3c-4d-01\" && $1!=\"10.10.1.1\" {print $1}' logs/ws006_arp.txt",
+      "explanation": {
+        "en": "One MAC with two IPs, one of them the gateway, is the classic sign of ARP spoofing: the device at 10.10.1.77 answered ARP saying \"the gateway is me\", so the traffic to the internet passes through it (man-in-the-middle). Find which device that is (switch port, DHCP log) and isolate it.",
+        "pt-BR": "Um MAC com dois IPs, sendo um deles o gateway, é o sinal clássico de ARP spoofing: o aparelho no 10.10.1.77 respondeu ao ARP dizendo \"o gateway sou eu\", e o tráfego para a internet passa por ele (man-in-the-middle). Descubra que aparelho é esse (porta do switch, log do DHCP) e isole."
+      }
+    },
+    {
+      "id": "ps-20",
+      "environments": ["powershell"],
+      "level": 4,
+      "topic": "network",
+      "files": ["logs/ws006_tasklist.txt"],
+      "roadmap": ["redes", "powershell", "ir"],
+      "title": {"en": "Network: which program is PID 7912?", "pt-BR": "Rede: que programa é o PID 7912?"},
+      "question": {
+        "en": "`LON-WS-006` is the computer infected in the Sysmon story (user `l.taylor`, address `10.10.1.16`). During the investigation the team saved the output of its network commands in `logs/ws006_*.txt`. In its netstat, PID `7912` talks to the attacker's addresses. `logs/ws006_tasklist.txt` is the output of `tasklist`. Which program has PID 7912? Answer with the file name, like `name.exe`.",
+        "pt-BR": "`LON-WS-006` é o computador infectado da história do Sysmon (usuária `l.taylor`, endereço `10.10.1.16`). Na investigação, a equipe salvou a saída dos comandos de rede dele em `logs/ws006_*.txt`. No netstat dele, o PID `7912` fala com os endereços do atacante. `logs/ws006_tasklist.txt` é a saída do `tasklist`. Que programa tem o PID 7912? Responda o nome do arquivo, como `nome.exe`."
+      },
+      "hints": [
+        {"en": "`Select-String` finds lines with a text, like grep. Search for ` 7912 ` with spaces, so other numbers do not match.", "pt-BR": "O `Select-String` acha linhas com um texto, como o grep. Procure ` 7912 ` com espaços, para não pegar outros números."},
+        {"en": "`Select-String ' 7912 ' logs/ws006_tasklist.txt`; the name is the first word of the line: `.Line.Split(' ')[0]`.", "pt-BR": "`Select-String ' 7912 ' logs/ws006_tasklist.txt`; o nome é a primeira palavra da linha: `.Line.Split(' ')[0]`."}
+      ],
+      "answers": ["rundll32.exe", "rundll32"],
+      "solution": "(Select-String ' 7912 ' logs/ws006_tasklist.txt).Line.Split(' ')[0]",
+      "explanation": {
+        "en": "`rundll32.exe` is a real Windows program that runs code from DLLs. Attackers like it because it is signed by Microsoft and looks normal (MITRE T1218.011). The name alone does not prove anything: what is suspicious is rundll32 talking to the internet, started by PowerShell.",
+        "pt-BR": "O `rundll32.exe` é um programa legítimo do Windows que roda código de DLLs. Atacantes gostam dele porque é assinado pela Microsoft e parece normal (MITRE T1218.011). O nome sozinho não prova nada: suspeito é o rundll32 falando com a internet, iniciado pelo PowerShell."
+      }
+    },
+    {
+      "id": "ps-21",
+      "environments": ["powershell"],
+      "level": 4,
+      "topic": "network",
+      "files": ["logs/ws006_ipconfig_all.txt"],
+      "roadmap": ["redes", "powershell"],
+      "title": {"en": "Network: who gave out the IP?", "pt-BR": "Rede: quem entregou o IP?"},
+      "question": {
+        "en": "`LON-WS-006` is the computer infected in the Sysmon story (user `l.taylor`, address `10.10.1.16`). During the investigation the team saved the output of its network commands in `logs/ws006_*.txt`. `logs/ws006_ipconfig_all.txt` is its `ipconfig /all`. Which DHCP server gave LON-WS-006 its address? Answer with the IP.",
+        "pt-BR": "`LON-WS-006` é o computador infectado da história do Sysmon (usuária `l.taylor`, endereço `10.10.1.16`). Na investigação, a equipe salvou a saída dos comandos de rede dele em `logs/ws006_*.txt`. `logs/ws006_ipconfig_all.txt` é o `ipconfig /all` dele. Qual servidor DHCP entregou o endereço do LON-WS-006? Responda o IP."
+      },
+      "hints": [
+        {"en": "Look for the line `DHCP Server`.", "pt-BR": "Procure a linha `DHCP Server`."},
+        {"en": "`Select-String 'DHCP Server' logs/ws006_ipconfig_all.txt`; to keep only the address: `(... ).Line -split ': '` and take `[1]`.", "pt-BR": "`Select-String 'DHCP Server' logs/ws006_ipconfig_all.txt`; para ficar só com o endereço: `(...).Line -split ': '` e pegue o `[1]`."}
+      ],
+      "answers": ["10.10.1.5"],
+      "solution": "((Select-String 'DHCP Server' logs/ws006_ipconfig_all.txt).Line -split ': ')[1]",
+      "explanation": {
+        "en": "The DHCP server (10.10.1.5) handed out the address in the 4 DORA steps: Discover, Offer, Request, ACK. Its log says which MAC had which IP at what time: that is how you find the owner of an address in an investigation, for example who was 10.10.1.77.",
+        "pt-BR": "O servidor DHCP (10.10.1.5) entregou o endereço nos 4 passos do DORA: Discover, Offer, Request, ACK. O log dele diz qual MAC teve qual IP e quando: é assim que se descobre o dono de um endereço numa investigação, por exemplo quem era o 10.10.1.77."
+      }
+    },
+    {
+      "id": "cmd-13",
+      "environments": ["cmd"],
+      "level": 4,
+      "topic": "network",
+      "files": [],
+      "roadmap": ["redes", "wcli"],
+      "title": {"en": "Network: your own address", "pt-BR": "Rede: o seu endereço"},
+      "question": {
+        "en": "Network commands work live in this terminal, on your computer `SOC-LAB`. `ipconfig` shows the IP address, the mask and the default gateway. What is the default gateway of SOC-LAB? Answer with the address.",
+        "pt-BR": "Os comandos de rede funcionam ao vivo neste terminal, no seu computador `SOC-LAB`. O `ipconfig` mostra o IP, a máscara e o gateway padrão. Qual é o gateway padrão do SOC-LAB? Responda o endereço."
+      },
+      "hints": [
+        {"en": "Type `ipconfig` and look for `Default Gateway`.", "pt-BR": "Digite `ipconfig` e procure `Default Gateway`."},
+        {"en": "`ipconfig | find \"Gateway\"`", "pt-BR": "`ipconfig | find \"Gateway\"`"}
+      ],
+      "answers": ["10.10.5.1"],
+      "solution": "for /f \"tokens=2 delims=:\" %a in ('ipconfig ^| find \"Default Gateway\"') do @echo %a",
+      "explanation": {
+        "en": "The gateway is the door to other networks, usually the router. Your computer is 10.10.5.21 in the network 10.10.5.0 (mask 255.255.255.0): anything outside it goes through 10.10.5.1. On the Service Desk, `ipconfig` is the first command when someone says \"the internet is down\".",
+        "pt-BR": "O gateway é a porta para outras redes, normalmente o roteador. Seu computador é o 10.10.5.21 na rede 10.10.5.0 (máscara 255.255.255.0): o que for para fora dela passa pelo 10.10.5.1. No Service Desk, o `ipconfig` é o primeiro comando quando alguém diz \"a internet caiu\"."
+      }
+    },
+    {
+      "id": "cmd-14",
+      "environments": ["cmd"],
+      "level": 4,
+      "topic": "network",
+      "files": [],
+      "roadmap": ["redes", "cti"],
+      "title": {"en": "Network: what does DNS say?", "pt-BR": "Rede: o que o DNS responde?"},
+      "question": {
+        "en": "The malware on LON-WS-006 downloaded its DLL from `cdn-update.example.net`. Ask the company DNS with `nslookup`: which IP address does that name have? Answer with the address.",
+        "pt-BR": "O malware do LON-WS-006 baixou a DLL de `cdn-update.example.net`. Pergunte ao DNS da empresa com o `nslookup`: qual é o IP desse nome? Responda o endereço."
+      },
+      "hints": [
+        {"en": "`nslookup NAME` shows first the DNS server, then the answer.", "pt-BR": "`nslookup NOME` mostra primeiro o servidor DNS e depois a resposta."},
+        {"en": "`nslookup cdn-update.example.net`: the address under `Name:` is the answer (the first `Address` is the DNS server).", "pt-BR": "`nslookup cdn-update.example.net`: o endereço embaixo de `Name:` é a resposta (o primeiro `Address` é o servidor DNS)."}
+      ],
+      "answers": ["198.51.100.23"],
+      "solution": "for /f \"tokens=2\" %a in ('nslookup cdn-update.example.net ^| find \"Address\" ^| find /v \"10.10.1.10\"') do @echo %a",
+      "explanation": {
+        "en": "198.51.100.23 is the same address Sysmon saw (event 22, DNS query). \"Non-authoritative answer\" means the company DNS asked another server on the internet. With the IP you can search other logs (proxy, firewall) for any other computer that talked to it.",
+        "pt-BR": "198.51.100.23 é o mesmo endereço que o Sysmon viu (evento 22, consulta DNS). \"Non-authoritative answer\" quer dizer que o DNS da empresa perguntou a outro servidor na internet. Com o IP, você procura nos outros logs (proxy, firewall) se mais algum computador falou com ele."
+      }
+    },
+    {
+      "id": "cmd-15",
+      "environments": ["cmd"],
+      "level": 4,
+      "topic": "network",
+      "files": [],
+      "roadmap": ["redes", "wcli"],
+      "title": {"en": "Network: the printer does not answer", "pt-BR": "Rede: a impressora não responde"},
+      "question": {
+        "en": "A user says the printer `lon-prn-01` stopped working. Test it with `ping lon-prn-01`. Of the 4 packets sent, how many were lost? Answer with the number only.",
+        "pt-BR": "Um usuário diz que a impressora `lon-prn-01` parou. Teste com `ping lon-prn-01`. Dos 4 pacotes enviados, quantos se perderam? Responda só o número."
+      },
+      "hints": [
+        {"en": "Ping sends ICMP echo requests; the statistics at the end show Sent, Received and Lost.", "pt-BR": "O ping manda ICMP echo request; as estatísticas no fim mostram Sent, Received e Lost."},
+        {"en": "`ping lon-prn-01`, or count the failures: `ping lon-prn-01 | find /c \"timed out\"`", "pt-BR": "`ping lon-prn-01`, ou conte as falhas: `ping lon-prn-01 | find /c \"timed out\"`"}
+      ],
+      "answers": ["4"],
+      "solution": "ping lon-prn-01 | find /c \"timed out\"",
+      "explanation": {
+        "en": "All 4 lost (100% loss). The DNS name worked (ping showed 10.10.1.20), so the problem is the printer or its cable, not DNS. But careful: no answer does not always mean offline, because many firewalls block ICMP. Next step: check the printer screen, the cable and the switch port.",
+        "pt-BR": "Os 4 se perderam (100% de perda). O nome funcionou no DNS (o ping mostrou 10.10.1.20), então o problema é a impressora ou o cabo, não o DNS. Mas cuidado: sem resposta nem sempre quer dizer desligado, porque muitos firewalls bloqueiam o ICMP. Próximo passo: ver o visor da impressora, o cabo e a porta do switch."
+      }
+    },
+    {
+      "id": "cmd-16",
+      "environments": ["cmd"],
+      "level": 4,
+      "topic": "network",
+      "files": ["logs/ws006_ipconfig_all.txt"],
+      "roadmap": ["redes", "wcli"],
+      "title": {"en": "Network: the MAC of the infected computer", "pt-BR": "Rede: o MAC do computador infectado"},
+      "question": {
+        "en": "`LON-WS-006` is the computer infected in the Sysmon story (user `l.taylor`, address `10.10.1.16`). During the investigation the team saved the output of its network commands in `logs/ws006_*.txt`. To find the computer on the switch, the network team needs its MAC address. In `logs\\ws006_ipconfig_all.txt`, what is the `Physical Address`? Answer with the MAC.",
+        "pt-BR": "`LON-WS-006` é o computador infectado da história do Sysmon (usuária `l.taylor`, endereço `10.10.1.16`). Na investigação, a equipe salvou a saída dos comandos de rede dele em `logs/ws006_*.txt`. Para achar o computador no switch, a equipe de redes precisa do MAC. Em `logs\\ws006_ipconfig_all.txt`, qual é o `Physical Address`? Responda o MAC."
+      },
+      "hints": [
+        {"en": "`find \"text\" file` shows the line.", "pt-BR": "`find \"texto\" arquivo` mostra a linha."},
+        {"en": "`find \"Physical Address\" logs\\ws006_ipconfig_all.txt`", "pt-BR": "`find \"Physical Address\" logs\\ws006_ipconfig_all.txt`"}
+      ],
+      "answers": ["3C-52-82-4A-19-06", "3c:52:82:4a:19:06"],
+      "solution": "for /f \"tokens=2 delims=:\" %a in ('type logs\\ws006_ipconfig_all.txt ^| find \"Physical Address\"') do @echo %a",
+      "explanation": {
+        "en": "The MAC is 12 hexadecimal characters; the first 6 (3C-52-82) say the maker of the network card. The switch keeps a table of which MAC is on which port, so with the MAC the network team finds the exact cable and can cut the infected computer off the network.",
+        "pt-BR": "O MAC tem 12 caracteres hexadecimais; os 6 primeiros (3C-52-82) dizem o fabricante da placa de rede. O switch guarda uma tabela de qual MAC está em qual porta, então com o MAC a equipe de redes acha o cabo exato e pode tirar o computador infectado da rede."
       }
     }
   ]

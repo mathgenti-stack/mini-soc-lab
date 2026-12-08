@@ -3,3 +3,6 @@ terminal/** text eol=lf
 *.sh text eol=lf
 # Binary example logs must never be touched by line-ending conversion.
 *.evtx binary
+# Saved network command outputs (lab files): the same bytes on every checkout, so sizes and answers stay stable.
+data/examples/ws006_*.txt text eol=lf
+data/sql/*.csv text eol=lf

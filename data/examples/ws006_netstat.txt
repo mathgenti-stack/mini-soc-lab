@@ -1,0 +1,18 @@
+
+Active Connections
+
+  Proto  Local Address          Foreign Address        State           PID
+  TCP    0.0.0.0:135            0.0.0.0:0              LISTENING       1012
+  TCP    0.0.0.0:445            0.0.0.0:0              LISTENING       4
+  TCP    0.0.0.0:5040           0.0.0.0:0              LISTENING       6876
+  TCP    10.10.1.16:139         0.0.0.0:0              LISTENING       4
+  TCP    10.10.1.16:49702       10.10.1.10:389         ESTABLISHED     812
+  TCP    10.10.1.16:49733       10.10.1.10:445         ESTABLISHED     4
+  TCP    10.10.1.16:50112       192.0.2.50:443         ESTABLISHED     6012
+  TCP    10.10.1.16:50128       192.0.2.61:443         ESTABLISHED     6440
+  TCP    10.10.1.16:50341       198.51.100.23:443      CLOSE_WAIT      7912
+  TCP    10.10.1.16:50377       192.0.2.88:443         ESTABLISHED     7180
+  TCP    10.10.1.16:50412       198.51.100.40:443      ESTABLISHED     7912
+  TCP    10.10.1.16:50455       192.0.2.90:443         TIME_WAIT       0
+  UDP    0.0.0.0:5353           *:*                                    1960
+  UDP    10.10.1.16:137         *:*                                    4

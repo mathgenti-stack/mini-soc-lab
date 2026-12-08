@@ -711,6 +711,7 @@
   "ui.terminal.sim_welcome.cmd": "Simulated Windows Command Prompt. Your logs are in C:\\Users\\analyst\\logs (read-only).\nTry:  dir logs   then   type logs\\linux_auth.log | more      Type 'help' for the commands.",
   "ui.terminal.topic.objects": "Objects",
   "ui.terminal.topic.evtx": "Get-WinEvent (.evtx)",
+  "ui.terminal.topic.network": "Network",
   "ui.terminal.shell": "Shell",
   "ui.terminal.env.linux": "Linux (bash)",
   "ui.terminal.env.powershell": "PowerShell",

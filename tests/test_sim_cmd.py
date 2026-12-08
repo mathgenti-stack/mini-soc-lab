@@ -42,7 +42,7 @@ def test_paths_prompt_and_navigation(cmd):
     run(cmd, "cd ..")
     assert run(cmd, "type C:\\Users\\analyst\\logs\\linux_auth.log | find /c \"sudo\"") == ("1\n", "")
     output, _ = run(cmd, "dir logs")
-    assert " Directory of C:\\Users\\analyst\\logs" in output and "7 File(s)" in output and "239,900" in output
+    assert " Directory of C:\\Users\\analyst\\logs" in output and "11 File(s)" in output and "244,213" in output
 
 
 @pytest.mark.parametrize("line, expected", [
@@ -75,7 +75,7 @@ def test_commands(cmd, line, expected):
     ("echo x > logs\\new.txt", "Access is denied."),
     ("cd nowhere", "The system cannot find the path specified."),
     ("powershell", "choose it in the Shell selector"),
-    ("ipconfig", "not available in the simulated terminal"),
+    ("tasklist", "not available in the simulated terminal"),
 ])
 def test_errors_look_like_cmd(cmd, line, message):
     assert message in run(cmd, line)[1], line

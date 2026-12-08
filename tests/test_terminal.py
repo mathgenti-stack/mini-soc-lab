@@ -13,6 +13,7 @@ import pytest
 from soc_lab import challenges, evtx, terminal
 from soc_lab.challenges import ChallengeError, load_challenges, normalise_answer
 from soc_lab.i18n import LANGUAGES, t
+from soc_lab.sim import network
 
 ROOT = Path(__file__).resolve().parent.parent
 APP_PATH = ROOT / "streamlit_app.py"
@@ -64,7 +65,15 @@ EXPECTED = {
     "linux-19": lambda: next(e["TargetFilename"] for e in _sysmon()
                              if e["EventID"] == 11 and e["Image"].endswith("powershell.exe") and e["TargetFilename"].endswith(".dll")),
     "linux-20": lambda: next(r["url"] for r in _proxy_rows() if "WindowsPowerShell" in r["user_agent"]),
+    "linux-21": lambda: next(line.split()[4] for line in _ws006("netstat")
+                             if line.split()[2:4] == ["198.51.100.40:443", "ESTABLISHED"]),
+    "linux-22": lambda: next(ip for ip, mac in _arp_rows() if mac == dict(_arp_rows())[_ipconfig_value("Default Gateway")]
+                             and ip != _ipconfig_value("Default Gateway")),
 }
+
+
+def _arp_rows():
+    return [tuple(line.split()[:2]) for line in _ws006("arp") if line.strip().endswith("dynamic")]
 
 
 def _sysmon():
@@ -91,6 +100,15 @@ def _event_id(event):
 
 def _data(event, name):
     return next(d.text for d in event.iter(f"{NS}Data") if d.get("Name") == name)
+
+
+def _ws006(name):
+    """Lines of a saved LON-WS-006 command output (logs/ws006_*.txt)."""
+    return _lines(f"data/examples/ws006_{name}.txt")
+
+
+def _ipconfig_value(label):
+    return next(line.split(": ", 1)[1] for line in _ws006("ipconfig_all") if line.strip().startswith(label))
 
 
 def _failures():
@@ -123,6 +141,8 @@ POWERSHELL_EXPECTED = {
     "ps-17": lambda: str(sum(e["EventID"] == 1 and e["ParentImage"].endswith("rundll32.exe") for e in _sysmon())),
     "ps-18": lambda: next(e["QueryResults"] for e in _sysmon() if e["EventID"] == 22 and e["QueryName"] == "cdn-update.example.net"),
     "ps-19": lambda: next(e["TargetFilename"] for e in _sysmon() if e["EventID"] == 11 and e["TargetFilename"].endswith(".zip")),
+    "ps-20": lambda: next(line[:25].strip() for line in _ws006("tasklist") if line[25:34].strip() == "7912"),
+    "ps-21": lambda: _ipconfig_value("DHCP Server"),
 }
 CMD_EXPECTED = {
     "cmd-01": lambda: str(len(load_challenges().files("cmd"))),
@@ -137,6 +157,11 @@ CMD_EXPECTED = {
     "cmd-10": lambda: str(sum(r["action"] == "blocked" for r in _proxy_rows())),
     "cmd-11": lambda: str(sum(r["client_ip"] == "10.10.1.16" for r in _proxy_rows())),
     "cmd-12": lambda: str(sum("cmd.exe /c" in line for line in _lines("data/examples/sysmon.json"))),
+    # live network commands: SOC-LAB's own data, and the DNS answer Sysmon recorded on LON-WS-006
+    "cmd-13": lambda: network.SOC_LAB.gateway,
+    "cmd-14": lambda: next(e["QueryResults"] for e in _sysmon() if e["EventID"] == 22 and e["QueryName"] == "cdn-update.example.net"),
+    "cmd-15": lambda: str(4 * (network.DNS["lon-prn-01.example.local"] not in network.PING)),
+    "cmd-16": lambda: _ipconfig_value("Physical Address"),
 }
 ALL_EXPECTED = {**EXPECTED, **POWERSHELL_EXPECTED, **CMD_EXPECTED}
 BY_ENVIRONMENT = {"linux": EXPECTED, "powershell": POWERSHELL_EXPECTED, "cmd": CMD_EXPECTED}
@@ -154,7 +179,9 @@ def test_challenges_file_is_complete(challenge_set, environment):
     assert t(f"ui.terminal.env.{environment}") != f"ui.terminal.env.{environment}"
     for challenge in items:
         assert challenges.languages_missing(challenge) == [], challenge.id
-        assert challenge.hints and challenge.solution and challenge.files
+        assert challenge.hints and challenge.solution
+        # only CMD (simulated, never Docker) may ask for live network commands, which need no file
+        assert challenge.files or (challenge.topic == "network" and challenge.environments == ("cmd",)), challenge.id
         assert t(f"ui.terminal.topic.{challenge.topic}") != f"ui.terminal.topic.{challenge.topic}"
 
 
@@ -170,7 +197,7 @@ def test_solutions_only_use_files_of_the_challenge(challenge_set):
     for challenge in challenge_set.challenges:
         used = {u.replace("\\", "/") for u in re.findall(r"logs[/\\][\w.]+", challenge.solution)}
         assert used <= set(challenge.files), challenge.id
-        assert used or challenge.topic == "basics", challenge.id  # only a first look at the folder uses no file
+        assert used or challenge.topic in ("basics", "network"), challenge.id  # a first look, or live network commands
 
 
 def test_answer_checking_is_forgiving_about_form_only(challenge_set):

@@ -4,7 +4,7 @@ The simulated terminal (Terminal tab, phase 3) runs entirely in Python, so it wo
 dashboard works: on a computer without Docker, and in the browser build (stlite / Pyodide) on the
 Cloudflare site and on a phone. It imitates bash, PowerShell and CMD closely enough for the
 challenges and for the everyday commands an analyst types on logs. It is not a real shell: no
-processes, no network, and only the lab's files.
+processes, only the lab's files, and a small made-up network for ipconfig, ping and friends (network.py).
 """
 
 from __future__ import annotations

@@ -1,0 +1,17 @@
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+System Idle Process              0 Services                   0          8 K
+System                           4 Services                   0        152 K
+lsass.exe                      812 Services                   0     24,116 K
+svchost.exe                   1012 Services                   0     13,404 K
+svchost.exe                   1960 Services                   0      9,872 K
+explorer.exe                  5244 Console                    1     98,532 K
+OUTLOOK.EXE                   6012 Console                    1    212,400 K
+ms-teams.exe                  6440 Console                    1    254,116 K
+svchost.exe                   6876 Console                    1      7,220 K
+chrome.exe                    7016 Console                    1    187,940 K
+OneDrive.exe                  7180 Console                    1     61,388 K
+rundll32.exe                  7912 Console                    1     14,772 K
+cmd.exe                       9034 Console                    1      4,512 K
+tasklist.exe                  9120 Console                    1      9,040 K

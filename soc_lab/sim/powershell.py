@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
 from .. import evtx
+from . import network
 from .core import HOME, HOST, LOGS, USER, Result, Shell, ShellError, Unsupported
 from .ps_format import format_list, format_output, format_table, properties, value_of
 from .ps_parser import PSParseError, parse
@@ -419,6 +420,8 @@ class PowerShellShell(Shell):
         if cmdlet is None:
             if lower in NATIVE or lower in ("sort", "uniq"):
                 return self.run_native(name, element[2], input_data)
+            if lower.removesuffix(".exe") in network.WINDOWS_COMMANDS:
+                return self.run_windows_network(lower, element[2])
             if lower in UNAVAILABLE or lower.endswith(".exe"):
                 raise Unsupported(f"{name}: not available in the simulated terminal (no network, processes or "
                                   f"system configuration here).")
@@ -489,6 +492,20 @@ class PowerShellShell(Shell):
             raise PSError(f"{cmdlet.name}: Parameter cannot be processed because the parameter name '{name}' is "
                           f"ambiguous. Possible matches include: {' '.join('-' + p.name for p in matches)}.")
         raise PSError(f"{cmdlet.name}: A parameter cannot be found that matches parameter name '{name}'.")
+
+    def run_windows_network(self, name: str, args):
+        """ipconfig, ping, arp, netstat, nslookup, tracert: Windows programs, text lines out."""
+        words = []
+        for arg in args:
+            if arg[0] == "param":
+                words.append("-" + arg[1])
+                if arg[2] is not None:
+                    words.append(to_string(self.eval(arg[2])))
+            else:
+                value = self.eval(arg[1])
+                words += [to_string(v) for v in value] if isinstance(value, list) else [to_string(value)]
+        output = network.windows(name, words)
+        return output.split("\n")[:-1] if output.endswith("\n") else [output]
 
     def run_native(self, name: str, args, input_data):
         """grep, wc... as native Linux programs: text in, lines of text out."""

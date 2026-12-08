@@ -2,7 +2,8 @@
 
 The home folder is C:\\Users\\analyst, with the lab's logs in logs\\. Supported: %VARIABLES%, quotes
 and ^ escapes, pipes, < > >> 2>nul, & && ||, and dir, cd, type, more, find, findstr, sort, echo, set,
-for /f, if, tree, cls, ver, whoami, hostname, date /t, time /t, copy, del, mkdir, help and exit.
+for /f, if, tree, cls, ver, whoami, hostname, date /t, time /t, copy, del, mkdir, help and exit, plus the
+network commands ipconfig, ping, arp -a, netstat, nslookup and tracert (see network.py).
 Paths and command names ignore case, as on Windows.
 """
 
@@ -12,6 +13,7 @@ import posixpath
 import re
 from datetime import datetime, timezone
 
+from . import network
 from .core import HOME, HOST, LOGS, USER, Result, Shell, ShellError, Unsupported
 
 WIN_HOME = "C:\\Users\\analyst"
@@ -29,6 +31,10 @@ HELP = {
     "ver": "Displays the Windows version.", "whoami": "Displays the current user.",
     "hostname": "Displays the computer name.", "copy": "Copies a file.", "del": "Deletes a file you created.",
     "mkdir": "Creates a directory.",
+    "ipconfig": "Shows the IP address, mask, gateway and DNS (ipconfig /all: also MAC and DHCP).",
+    "ping": "Tests if an address answers (ICMP echo request and reply).", "arp": "Shows the ARP cache (arp -a).",
+    "netstat": "Shows network connections (netstat -ano: with the PID).", "nslookup": "Asks DNS for a name or address.",
+    "tracert": "Shows the routers on the way to an address.",
 }
 USAGE = {
     "find": "Searches for a text string in a file or files.\n\nFIND [/V] [/C] [/N] [/I] \"string\" [[drive:][path]filename[ ...]]\n\n"
@@ -267,8 +273,7 @@ class CmdShell(Shell):
                 raise ShellError(NOT_RECOGNIZED.format(name) + f"\n(Hint: '{lower}' is a Linux command. In CMD use "
                                  + {"grep": "find or findstr", "ls": "dir", "cat": "type", "wc": "find /c /v \"\"",
                                     "head": "more", "tail": "more +N", "awk": "for /f"}[lower] + ".)")
-            if lower in ("netstat", "ipconfig", "tasklist", "wevtutil", "net", "reg", "sc", "schtasks", "ping",
-                         "nslookup", "systeminfo", "certutil", "wmic", "notepad", "start"):
+            if lower in ("tasklist", "wevtutil", "net", "reg", "sc", "schtasks", "systeminfo", "certutil", "wmic", "notepad", "start"):
                 raise Unsupported(f"{name}: not available in the simulated terminal (no network, processes or "
                                   f"system configuration here).")
             raise ShellError(NOT_RECOGNIZED.format(name))
@@ -746,6 +751,27 @@ class CmdShell(Shell):
 
     def c_whoami(self, args, stdin, errors, raw=""):
         return f"{HOST}\\{USER}\n", 0
+
+    def network(self, name, args):
+        return network.windows(name, args), 0
+
+    def c_ipconfig(self, args, stdin, errors, raw=""):
+        return self.network("ipconfig", args)
+
+    def c_ping(self, args, stdin, errors, raw=""):
+        return self.network("ping", args)
+
+    def c_arp(self, args, stdin, errors, raw=""):
+        return self.network("arp", args)
+
+    def c_netstat(self, args, stdin, errors, raw=""):
+        return self.network("netstat", args)
+
+    def c_nslookup(self, args, stdin, errors, raw=""):
+        return self.network("nslookup", args)
+
+    def c_tracert(self, args, stdin, errors, raw=""):
+        return self.network("tracert", args)
 
     def c_hostname(self, args, stdin, errors, raw=""):
         return HOST.upper() + "\n", 0

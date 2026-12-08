@@ -1,0 +1,15 @@
+
+Interface: 10.10.1.16 --- 0x6
+  Internet Address      Physical Address      Type
+  10.10.1.1             00-1a-2b-3c-4d-01     dynamic
+  10.10.1.5             00-15-5d-01-05-05     dynamic
+  10.10.1.10            00-15-5d-01-0a-10     dynamic
+  10.10.1.11            00-15-5d-01-0a-11     dynamic
+  10.10.1.20            00-80-77-3a-21-9c     dynamic
+  10.10.1.23            3c-52-82-4a-19-17     dynamic
+  10.10.1.31            3c-52-82-4a-19-1f     dynamic
+  10.10.1.77            00-1a-2b-3c-4d-01     dynamic
+  10.10.1.255           ff-ff-ff-ff-ff-ff     static
+  224.0.0.22            01-00-5e-00-00-16     static
+  224.0.0.251           01-00-5e-00-00-fb     static
+  255.255.255.255       ff-ff-ff-ff-ff-ff     static
