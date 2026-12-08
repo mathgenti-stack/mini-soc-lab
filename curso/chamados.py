@@ -782,3 +782,7 @@ TICKETS = [
 from chamados_extra import TICKETS_EXTRA  # noqa: E402
 
 TICKETS = TICKETS + TICKETS_EXTRA
+
+from casos_soc import CASOS_SOC  # noqa: E402  (a fila do SOC: alertas para investigar)
+
+TICKETS = TICKETS + CASOS_SOC

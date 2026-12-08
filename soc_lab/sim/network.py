@@ -86,14 +86,14 @@ SOC_LAB = Machine(
         ("TCP", "10.10.5.21:51066", "192.0.2.90:443", "ESTABLISHED", 4410),
     ),
 )
-LINUX_LAB = {"name": "soc-lab", "ip": "10.10.5.20", "mac": "52:54:00:5a:10:20", "gateway": "10.10.5.1",
-             "ipv6": "fe80::5054:ff:fe5a:1020"}
+LINUX_LAB = {"name": "soc-lab", "ip": "10.10.5.22", "mac": "52:54:00:5a:10:22", "gateway": "10.10.5.1",
+             "ipv6": "fe80::5054:ff:fe5a:1022"}
 
 # name -> address; the company DNS server (10.10.1.10) answers for example.local and forwards the rest.
 DNS = {
     "lon-dc01.example.local": "10.10.1.10", "lon-dc02.example.local": "10.10.1.11",
     "lon-dhcp01.example.local": "10.10.1.5", "lon-ws-006.example.local": "10.10.1.16",
-    "lon-prn-01.example.local": "10.10.1.20", "lon-ws-023.example.local": "10.10.1.23",
+    "lon-prn-01.example.local": "10.10.1.20", "lon-ws-023.example.local": "10.10.1.23", "lon-bkp-01.example.local": "10.10.5.20",
     "soc-lab.example.local": "10.10.5.21", "splunk.example.local": "10.10.5.30",
     "outlook.office365.com": "192.0.2.50", "teams.microsoft.com": "192.0.2.61", "www.bbc.co.uk": "192.0.2.77",
     "example-my.sharepoint.com": "192.0.2.88", "www.google.com": "192.0.2.90", "dns.google": "8.8.8.8",
@@ -104,7 +104,7 @@ PING = {
     "10.10.1.1": (255, (1, 1, 2, 1)), "10.10.5.1": (255, (1, 1, 1, 1)), "10.10.1.5": (128, (1, 2, 1, 1)),
     "10.10.1.10": (128, (1, 1, 1, 2)), "10.10.1.11": (128, (2, 1, 1, 1)), "10.10.1.16": (128, (1, 2, 2, 1)),
     "10.10.1.23": (128, (1, 1, 1, 1)), "10.10.5.30": (64, (1, 1, 1, 1)), "10.10.5.21": (128, (0, 0, 0, 0)),
-    "10.10.5.20": (64, (0, 0, 0, 0)), "127.0.0.1": (128, (0, 0, 0, 0)),
+    "10.10.5.22": (64, (0, 0, 0, 0)), "10.10.5.20": (64, (1, 1, 1, 1)), "127.0.0.1": (128, (0, 0, 0, 0)),
     "8.8.8.8": (117, (12, 11, 12, 13)), "192.0.2.90": (117, (14, 13, 15, 14)), "192.0.2.50": (113, (18, 17, 18, 19)),
     "192.0.2.77": (52, (9, 10, 9, 9)), "198.51.100.23": (48, (88, 91, 87, 90)),
 }
@@ -275,8 +275,8 @@ def ip_neigh() -> str:
 
 def ss(listening: bool, processes: bool) -> str:
     rows = [("LISTEN", "0.0.0.0:22", "0.0.0.0:*", 'users:(("sshd",pid=712,fd=3))')] if listening else [
-        ("ESTAB", "10.10.5.20:42118", "10.10.5.30:9997", 'users:(("splunkd",pid=1408,fd=61))'),
-        ("ESTAB", "10.10.5.20:22", "10.10.5.21:51231", 'users:(("sshd",pid=2290,fd=4))')]
+        ("ESTAB", "10.10.5.22:42118", "10.10.5.30:9997", 'users:(("splunkd",pid=1408,fd=61))'),
+        ("ESTAB", "10.10.5.22:22", "10.10.5.21:51231", 'users:(("sshd",pid=2290,fd=4))')]
     out = "State   Recv-Q Send-Q Local Address:Port    Peer Address:Port" + (" Process" if processes else "") + "\n"
     for state, local, peer, proc in rows:
         out += f"{state:<8}0      0      {local:<22}{peer:<18}" + (f" {proc}" if processes else "") + "\n"

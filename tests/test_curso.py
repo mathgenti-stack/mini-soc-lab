@@ -83,6 +83,16 @@ def test_ticket_queue_is_wired():
         assert any(topic in t["topicos"] for t in chamados.TICKETS), topic
 
 
+def test_soc_cases_are_a_queue_of_their_own():
+    """The SOC cases (curso/casos_soc.py) share the ticket engine, under a "SOC" switch in the queue."""
+    chamados = load("chamados")
+    soc = [t for t in chamados.TICKETS if t.get("fila") == "soc"]
+    assert len(soc) >= 4 and all(t["triagem"]["cat"] == "Segurança" for t in soc)
+    assert any("falso positivo" in t["diag"]["ops"][0].lower() for t in soc)  # not every alert is an attack
+    for code in ('data-q="soc"', "function tkQ(t)", "Seu turno no SOC", "TKQ=tkQ(t)"):
+        assert code in PAGE, code
+
+
 def test_path_has_two_phases():
     topics = load("topicos_novos")
     phases = [m for m in topics.TRILHA if m.get("f")]

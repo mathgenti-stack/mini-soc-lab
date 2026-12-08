@@ -45,7 +45,7 @@ def test_infected_computer_matches_the_sysmon_story():
     ("powershell", "ipconfig | Select-String Gateway", "10.10.5.1"),
     ("powershell", "nslookup cdn-update.example.net", "198.51.100.23"),
     ("powershell", "ping.exe -n 1 10.10.1.10", "Received = 1"),
-    ("linux", "ip addr", "inet 10.10.5.20/24"),
+    ("linux", "ip addr", "inet 10.10.5.22/24"),
     ("linux", "ip route", "default via 10.10.5.1"),
     ("linux", "ping -c 2 10.10.5.1", "2 packets transmitted, 2 received, 0% packet loss"),
     ("linux", "ss -tnp | grep splunkd", "10.10.5.30:9997"),

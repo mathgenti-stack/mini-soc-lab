@@ -149,7 +149,7 @@ nav a.lab{background:linear-gradient(135deg,#0b1726,#0f4c4a);color:#e8f1fa;box-s
 .tkg div{background:var(--sf);padding:9px 18px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .tkg span{font:600 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mu)}
 .tkg b{font-weight:600;font-size:14px;overflow-wrap:anywhere}
-.tkmsg{padding:14px 18px;font-size:15.5px;line-height:1.6}
+.tkmsg{padding:14px 18px;font-size:15.5px;line-height:1.6;overflow-wrap:anywhere}
 .tkmsg .k{display:block;font:600 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mu);margin-bottom:4px}
 .pri{display:inline-block;padding:2px 9px;border-radius:999px;font:600 12px var(--sans);color:#fff}
 .tkg .pri{font:600 12px var(--sans);letter-spacing:0;text-transform:none;color:#fff}
