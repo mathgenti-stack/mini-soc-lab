@@ -329,7 +329,7 @@ const CSS = `
 .sc-in hr{border:0;border-top:1px solid var(--bd,#d6dee8);margin:18px 0 12px}
 `;
 
-let chip = null, hchip = null, statusText = "";
+let chip = null, hchip = null, nchip = null, statusText = "";
 function setStatus(s) {
   statusText = s === "ok" ? "salvo na nuvem" : s === "erro" ? "sem conexão: salvo só aqui" : "";
   if (chip && chip.dataset.email) chip.title = chip.dataset.email + (statusText ? " · " + statusText : "");
@@ -474,7 +474,8 @@ function paintChip(user) {
   chip.dataset.email = user ? user.email : "";
   const label = user ? (nameOf(user) || user.email) : "Entrar e salvar na nuvem";
   chip.innerHTML = `☁️<span class="sc-tx"> ${escHtml(label)}</span>`;
-  if (hchip) hchip.textContent = user ? "☁️ " + (nameOf(user) || "Conta") : "☁️ Entrar";
+  if (hchip) hchip.textContent = user ? "☁️ " + (nameOf(user) || "Conta") : "Entrar";
+  if (nchip) nchip.innerHTML = user ? `<b>☁️ ${escHtml(nameOf(user) || "Minha conta")}</b><span>Progresso salvo na nuvem</span>` : `<b>Entrar com e-mail</b><span>Salve seu progresso, sem senha</span>`;
   const st = document.getElementById("shacct"), sd = document.getElementById("shaccd");
   if (st) st.textContent = user ? "Minha conta" : "Entrar com e-mail";
   if (sd) sd.textContent = user ? "Conectado como " + (nameOf(user) || user.email) : "Salve o progresso na nuvem (sem senha)";
@@ -553,6 +554,13 @@ export async function mountCourse(onReload) {
   hchip.onclick = () => openDialog(refresh);
   const hr = document.querySelector("#hero .hr");
   if (hr) hr.appendChild(hchip);
+  // no computador: botão fixo no menu lateral, acima de "Ir para o lab"
+  const lab = document.querySelector("nav a.lab");
+  if (lab) {
+    nchip = el(`<button class="sc-nacc" type="button" id="sc-nacc"><b>Entrar com e-mail</b><span>Salve seu progresso, sem senha</span></button>`);
+    nchip.onclick = () => openDialog(refresh);
+    lab.before(nchip);
+  }
   // para a página: abrir a conta, abrir o feedback, mandar uma avaliação rápida e saber se há login
   window.soclabAccount = {
     ready: false, user: null,

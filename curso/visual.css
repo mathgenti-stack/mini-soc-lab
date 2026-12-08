@@ -412,3 +412,19 @@ nav button.on{box-shadow:inset 0 2px 0 var(--ac);background:none}
 /* botões flutuantes de conta e feedback (só no curso) */
 #sc-dock.curso .sc-float,.sc-dock.curso .sc-float{background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 #sc-dock.curso .sc-float:hover,.sc-dock.curso .sc-float:hover{border-color:var(--tx)}
+
+/* login bem visível: menu lateral (computador), topo do Hoje (celular) e boas-vindas */
+.sc-nacc{display:none}
+@media (min-width:1000px){
+  .sc-nacc{display:flex;flex-direction:column;gap:2px;align-items:flex-start;width:100%;margin:auto 0 10px;padding:12px 14px;
+    border:1px solid var(--ac);border-radius:6px;background:var(--acs);color:var(--tx);font:500 15px var(--sans);text-align:left;cursor:pointer}
+  .sc-nacc b{font-weight:600;color:var(--ac)}
+  .sc-nacc span{font-size:13px;color:var(--mu)}
+  .sc-nacc:hover{background:color-mix(in srgb,var(--ac) 16%,var(--sf))}
+  .sc-nacc+a.lab{margin-top:0}
+  .sc-dock.curso #sc-chip{display:none}
+}
+#hero .sc-hchip{background:var(--ac);color:var(--onac);border:1px solid var(--ac);border-radius:6px;font:600 14px var(--sans);padding:8px 16px;min-height:40px}
+.wsave{margin:16px 0 4px;padding:14px;border:1px solid var(--ac);border-radius:6px;background:var(--acs);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.wsave p{margin:0}
+.wsave .btn{flex:none;min-width:200px;border-color:var(--ac);color:var(--ac);background:var(--sf)}

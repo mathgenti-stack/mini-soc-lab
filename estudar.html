@@ -536,6 +536,22 @@ nav button.on{box-shadow:inset 0 2px 0 var(--ac);background:none}
 /* botões flutuantes de conta e feedback (só no curso) */
 #sc-dock.curso .sc-float,.sc-dock.curso .sc-float{background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 #sc-dock.curso .sc-float:hover,.sc-dock.curso .sc-float:hover{border-color:var(--tx)}
+
+/* login bem visível: menu lateral (computador), topo do Hoje (celular) e boas-vindas */
+.sc-nacc{display:none}
+@media (min-width:1000px){
+  .sc-nacc{display:flex;flex-direction:column;gap:2px;align-items:flex-start;width:100%;margin:auto 0 10px;padding:12px 14px;
+    border:1px solid var(--ac);border-radius:6px;background:var(--acs);color:var(--tx);font:500 15px var(--sans);text-align:left;cursor:pointer}
+  .sc-nacc b{font-weight:600;color:var(--ac)}
+  .sc-nacc span{font-size:13px;color:var(--mu)}
+  .sc-nacc:hover{background:color-mix(in srgb,var(--ac) 16%,var(--sf))}
+  .sc-nacc+a.lab{margin-top:0}
+  .sc-dock.curso #sc-chip{display:none}
+}
+#hero .sc-hchip{background:var(--ac);color:var(--onac);border:1px solid var(--ac);border-radius:6px;font:600 14px var(--sans);padding:8px 16px;min-height:40px}
+.wsave{margin:16px 0 4px;padding:14px;border:1px solid var(--ac);border-radius:6px;background:var(--acs);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.wsave p{margin:0}
+.wsave .btn{flex:none;min-width:200px;border-color:var(--ac);color:var(--ac);background:var(--sf)}
 /* <<< curso */
 </style></head><body>
 <header class="hero" id="hero"><div class="hr"><div class="av">S</div><div class="who"><div class="hi">Olá! Bons estudos</div><div class="sb">Do Service Desk ao SOC · Mini SOC Lab</div></div></div><div class="bar"><i id="bar"></i></div><div class="pct" id="pct"></div><div class="stats"><div><b id="s1">0%</b><span>do curso</span></div><div><b id="s2">0</b><span>perguntas</span></div><div><b id="s3">0</b><span>tópicos</span></div></div></header>
@@ -2983,8 +2999,8 @@ const COL=["#38bdf8","#a78bfa","#34d399","#60a5fa","#f472b6","#fbbf24","#fb923c"
 /* #linux (vindo do lab, "Travou na ideia?") abre esse tópico */
 function openHash(){const t=TOP.find(x=>x.id==decodeURIComponent(location.hash.slice(1)));if(!t)return false;TP=t;TS="Estudar";goTab(4);window.scrollTo(0,0);return true}
 /* primeira visita: como o curso funciona */
-function welcome(){if(S.seen||Object.keys(S.tdone||{}).length||(S.hist||[]).length)return;const d=document.createElement("div");d.className="wel";d.innerHTML=`<div class="wb" role="dialog" aria-labelledby="wt"><div class="we">👋</div><h2 id="wt">Bem-vindo ao Mini SOC Lab</h2><p class="mu">Do zero ao primeiro emprego em TI (Service Desk) e depois ao SOC, no seu ritmo. Em cada tópico você faz 4 passos:</p><ol class="wl"><li><span><b>📖 Leia</b> uma explicação curta, com exemplos do dia a dia.</span></li><li><span><b>🧪 Pratique</b> no lab, com logs de verdade, ou na Fila de chamados, atendendo como no Service Desk.</span></li><li><span><b>❓ Faça o quiz:</b> errou? A explicação aparece na hora.</span></li><li><span><b>🏁 Confira o checklist</b> e siga para o próximo tópico.</span></li></ol><p class="mu">Dica: entre com seu e-mail (botão no canto de baixo) para salvar o progresso e continuar em qualquer computador.</p><div class="row"><button class="btn p" id="wgo">Começar pelo tópico 1 →</button></div><div class="row"><button class="btn" id="wx">Só olhar por enquanto</button></div></div>`;document.body.appendChild(d);
-const close=()=>{S.seen=1;save();d.remove()};d.querySelector("#wgo").onclick=()=>{close();openTopic(trilha()[0].t,"Estudar")};d.querySelector("#wx").onclick=close}
+function welcome(){if(S.seen||Object.keys(S.tdone||{}).length||(S.hist||[]).length)return;const d=document.createElement("div");d.className="wel";d.innerHTML=`<div class="wb" role="dialog" aria-labelledby="wt"><div class="we">👋</div><h2 id="wt">Bem-vindo ao Mini SOC Lab</h2><p class="mu">Do zero ao primeiro emprego em TI (Service Desk) e depois ao SOC, no seu ritmo. Em cada tópico você faz 4 passos:</p><ol class="wl"><li><span><b>📖 Leia</b> uma explicação curta, com exemplos do dia a dia.</span></li><li><span><b>🧪 Pratique</b> no lab, com logs de verdade, ou na Fila de chamados, atendendo como no Service Desk.</span></li><li><span><b>❓ Faça o quiz:</b> errou? A explicação aparece na hora.</span></li><li><span><b>🏁 Confira o checklist</b> e siga para o próximo tópico.</span></li></ol><div class="wsave"><b>Salve seu progresso</b><p class="mu">Entre com seu e-mail e continue de onde parou, no celular ou no computador. Sem senha: chega um código de 6 números.</p><button class="btn" id="wlog">Entrar com e-mail</button></div><div class="row"><button class="btn p" id="wgo">Começar pelo tópico 1 →</button></div><div class="row"><button class="btn ghost" id="wx">Só olhar por enquanto</button></div></div>`;document.body.appendChild(d);
+const close=()=>{S.seen=1;save();d.remove()};d.querySelector("#wgo").onclick=()=>{close();openTopic(trilha()[0].t,"Estudar")};d.querySelector("#wx").onclick=close;d.querySelector("#wlog").onclick=()=>{close();if(window.soclabAccount)window.soclabAccount.open()}}
 /* >>> curso */
 const TK_TIPOS=["Incidente", "Requisição de serviço", "Problema", "Mudança"];
 const TK_CATS=["Conta e acesso", "Rede e internet", "E-mail e Microsoft 365", "Impressão", "Computador e desempenho", "Software e sistemas", "Segurança"];
@@ -3335,8 +3351,8 @@ function nudgeCard() {
   const A = window.soclabAccount;
   if (!A || !A.ready || A.user || (S.nudge || 0) > Date.now()) return "";
   const n = Object.values(S.tdone || {}).filter(Boolean).length + (S.hist || []).length + Object.keys(S.sd || {}).length + Object.keys(S.read || {}).length;
-  if (n < 2) return "";
-  return `<div class="card nudge"><span class="ni">☁️</span><div><div class="q">Seu progresso está só neste aparelho</div><p class="mu">Entre com seu e-mail para não perder nada e continuar no celular ou no computador. Sem senha: chega um código de 6 números.</p><div class="row"><button class="btn p" id="ndgo">Entrar com e-mail</button><button class="btn ghost" id="ndno">Agora não</button></div></div></div>`;
+  const t = n < 2 ? "Salve seu progresso desde o começo" : "Seu progresso está só neste aparelho";
+  return `<div class="card nudge"><span class="ni">☁️</span><div><div class="q">${t}</div><p class="mu">Entre com seu e-mail para não perder nada e continuar no celular ou no computador. Sem senha: chega um código de 6 números.</p><div class="row"><button class="btn p" id="ndgo">Entrar com e-mail</button><button class="btn ghost" id="ndno">Agora não</button></div></div></div>`;
 }
 function nudgeBind(el, again) {
   if ($("ndgo")) $("ndgo").onclick = () => window.soclabAccount && window.soclabAccount.open();

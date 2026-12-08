@@ -234,8 +234,8 @@ function nudgeCard() {
   const A = window.soclabAccount;
   if (!A || !A.ready || A.user || (S.nudge || 0) > Date.now()) return "";
   const n = Object.values(S.tdone || {}).filter(Boolean).length + (S.hist || []).length + Object.keys(S.sd || {}).length + Object.keys(S.read || {}).length;
-  if (n < 2) return "";
-  return `<div class="card nudge"><span class="ni">☁️</span><div><div class="q">Seu progresso está só neste aparelho</div><p class="mu">Entre com seu e-mail para não perder nada e continuar no celular ou no computador. Sem senha: chega um código de 6 números.</p><div class="row"><button class="btn p" id="ndgo">Entrar com e-mail</button><button class="btn ghost" id="ndno">Agora não</button></div></div></div>`;
+  const t = n < 2 ? "Salve seu progresso desde o começo" : "Seu progresso está só neste aparelho";
+  return `<div class="card nudge"><span class="ni">☁️</span><div><div class="q">${t}</div><p class="mu">Entre com seu e-mail para não perder nada e continuar no celular ou no computador. Sem senha: chega um código de 6 números.</p><div class="row"><button class="btn p" id="ndgo">Entrar com e-mail</button><button class="btn ghost" id="ndno">Agora não</button></div></div></div>`;
 }
 function nudgeBind(el, again) {
   if ($("ndgo")) $("ndgo").onclick = () => window.soclabAccount && window.soclabAccount.open();
