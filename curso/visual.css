@@ -287,3 +287,128 @@ main{padding-bottom:16px}
 .rvt{display:flex;gap:10px;align-items:center}
 .rvl{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
 .rvg .btn{align-self:flex-start}
+
+/* =====================================================================
+   Identidade "caderno de investigação" (2026-12)
+   Papel e tinta, uma cor de destaque (laranja de alerta), títulos com
+   serifa, etiquetas em mono. Sem degradês, sem brilhos, cantos pequenos,
+   bordas finas no lugar de sombras. Fica no fim: vence o que veio antes.
+   ===================================================================== */
+:root{
+  --bg:#f3f0e8;--sf:#fbfaf6;--sf2:#ebe6db;--tx:#1d1b17;--mu:#5d584f;--bd:#d8d1c3;
+  --ac:#c2410c;--acs:#f6e2d3;--onac:#ffffff;
+  --ok:#2f7a4a;--onok:#ffffff;--bad:#b42318;--onbad:#ffffff;--warn:#9a5b00;
+  --hd:var(--sf);--hdt:var(--tx);--hdm:var(--mu);--hdac:var(--ac);
+  --ink:#1d1b17;--rule:color-mix(in srgb,var(--tx) 14%,transparent);
+  --serif:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --r:8px;--sh:0 1px 2px rgba(29,27,23,.05);--sh2:0 1px 3px rgba(29,27,23,.06);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151411;--sf:#1d1b17;--sf2:#27241f;--tx:#ece7dc;--mu:#a49d90;--bd:#36322b;
+  --ac:#f0874a;--acs:#3a2517;--onac:#1b0c03;--ok:#6cc48c;--onok:#0b2414;--bad:#f2786b;--onbad:#2a0b07;--warn:#e2b04a;
+  --ink:#ece7dc;--sh:none;--sh2:none}}
+:root[data-theme="dark"]{
+  --bg:#151411;--sf:#1d1b17;--sf2:#27241f;--tx:#ece7dc;--mu:#a49d90;--bd:#36322b;
+  --ac:#f0874a;--acs:#3a2517;--onac:#1b0c03;--ok:#6cc48c;--onok:#0b2414;--bad:#f2786b;--onbad:#2a0b07;--warn:#e2b04a;
+  --ink:#ece7dc;--sh:none;--sh2:none}
+
+/* fundo liso, sem brilho */
+body{background:var(--bg)}
+::selection{background:var(--acs)}
+
+/* títulos: serifa, sem negrito pesado */
+.pghead h1{font:600 30px/1.12 var(--serif);letter-spacing:-.015em}
+.pghead p{font-size:15px}
+h2{font:600 21px/1.2 var(--serif);letter-spacing:-.005em}
+.wb h2,.sdh1 b,.cont .ct b{font-family:var(--serif)}
+
+/* superfícies: borda fina, sombra quase nenhuma, cantos pequenos */
+.card,.task,.mod,.trtop,.phase,.wb,.cont,.hero,.sdhero,.steps,.nudge{border-radius:var(--r)}
+.card,.task,.mod,.trtop{box-shadow:none}
+.wel{backdrop-filter:none;background:rgba(20,18,14,.55)}
+.wb{box-shadow:0 2px 10px rgba(0,0,0,.12);border:1px solid var(--bd)}
+
+/* botões: cor sólida, sem brilho */
+.btn{border-radius:6px;font-weight:500}
+.btn.p{background:var(--ac);border:1px solid var(--ac);color:var(--onac);box-shadow:none}
+.btn.p:hover{filter:none;background:color-mix(in srgb,var(--ac) 88%,#000)}
+.btn:hover:not(.p):not(:disabled){border-color:var(--tx)}
+
+/* etiquetas: texto mono, sem pílula */
+.k,.cont .k,.trtop .k{background:none;padding:0;border-radius:0;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ac)}
+.chip{background:none;padding:0;border-radius:0;color:var(--mu);font:400 12px var(--mono)}
+.chip+.chip::before{content:"·";margin:0 8px 0 -2px;color:var(--bd)}
+.chip.off{background:none}
+
+/* barras de progresso: finas e retas */
+.bar{border-radius:0;height:4px;background:var(--sf2)}
+.bar i{border-radius:0;background:var(--ac)}
+.hero .bar{background:var(--sf2);height:4px}
+.hero .bar i,.sdh1 .bar i{background:var(--ac)}
+
+/* topo da tela Hoje: painel claro com régua, em vez do cartão escuro */
+.hero{background:var(--sf);color:var(--tx);border:1px solid var(--bd);box-shadow:none;border-top:3px solid var(--ink)}
+.hero::after,.sdhero::after{display:none}
+.av{background:var(--ink);color:var(--bg);border-radius:4px;box-shadow:none;font-family:var(--serif)}
+.hero .pct{color:var(--mu)}
+
+/* continue de onde parou */
+.cont{background:var(--sf);border:1px solid var(--bd);border-left:3px solid var(--ac);box-shadow:none}
+.cont .ct .ic,.ti{background:none;border:1px solid var(--bd);border-radius:6px}
+
+/* menu lateral e barra do celular */
+nav{background:var(--sf)}
+nav button{border-radius:4px}
+nav button.on,nav button.on span{background:none;color:var(--tx)}
+nav button.on{background:var(--sf2);box-shadow:inset 3px 0 0 var(--ac)}
+nav button.on svg{color:var(--ac)}
+nav a.lab{background:var(--ink);color:var(--bg);box-shadow:none;border-radius:6px}
+
+/* trilha: números dos módulos em mono, sem degradê colorido */
+.mn{background:none;color:var(--tx);border:1px solid var(--tx);border-radius:4px;box-shadow:none;font:500 16px var(--mono)}
+.mod.mdone .mn{background:var(--ok);border-color:var(--ok);color:var(--onok)}
+.phase{background:var(--sf);border:1px solid var(--bd);border-top:3px solid var(--pc,var(--ac))}
+.mc,.thd .tp,.pill,.sdst,.pri,.entclk{border-radius:4px}
+
+/* etapas do tópico */
+.steps{border-radius:var(--r);box-shadow:none}
+.steps button{border-radius:4px;font-weight:500}
+.steps button.on,.tks button.on:hover{background:var(--ink);color:var(--bg);box-shadow:none}
+.steps button.on .sn{border-color:var(--bg)}
+.steps button.ok .sn{background:var(--ok);border-color:var(--ok)}
+
+/* texto do tópico: subtítulos em serifa com régua, não barra colorida */
+.st h3{font:600 19px/1.25 var(--serif);color:var(--tx);border-top:1px solid var(--rule);padding-top:18px;margin-top:28px}
+.st h3::before{display:none}
+.st h3:first-child{border-top:0;padding-top:0;margin-top:4px}
+
+/* Fila de chamados: mesmo painel claro do Hoje */
+.sdhero{background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-top:3px solid var(--ink);box-shadow:none}
+.sdhero .k{color:var(--ac)}
+.sdhero .sdh2{color:var(--mu)}
+.sdhero .btn.p{background:var(--ac);color:var(--onac)}
+.tkft{background:var(--sf)}
+
+/* entrevista e convite para entrar */
+.eav{background:var(--sf2);box-shadow:none;border:1px solid var(--bd)}
+.nudge{background:var(--sf);border:1px solid var(--bd);border-left:3px solid var(--ink)}
+
+/* trilha e tópicos: sem tinta colorida por módulo, ícones em moldura simples */
+.mod{background:var(--sf);border:1px solid var(--bd)}
+.tc .ic,.thd .ic{background:none;border:1px solid var(--bd);border-radius:6px;box-shadow:none}
+.tc .bar i{background:var(--ac)}
+.phase .pk{color:var(--ac);font-weight:500}
+.phase{border-top-color:var(--ink)}
+.sdh1 .k{color:var(--ac)}
+.sdst.nw{background:var(--sf2);color:var(--tx)}
+:root[data-theme="dark"] .sdn,:root[data-theme="dark"] .sdst.nw{color:var(--tx)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sdn,:root:not([data-theme="light"]) .sdst.nw{color:var(--tx)}}
+.tp{color:var(--ac)}
+
+/* aba ativa: traço em cima no celular, à esquerda no computador */
+nav button.on{box-shadow:inset 0 2px 0 var(--ac);background:none}
+@media (min-width:1000px){nav button.on{box-shadow:inset 3px 0 0 var(--ac);background:var(--sf2)}}
+
+/* botões flutuantes de conta e feedback (só no curso) */
+#sc-dock.curso .sc-float,.sc-dock.curso .sc-float{background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#sc-dock.curso .sc-float:hover,.sc-dock.curso .sc-float:hover{border-color:var(--tx)}
